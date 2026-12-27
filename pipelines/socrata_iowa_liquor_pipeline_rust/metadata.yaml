@@ -11,6 +11,7 @@ blocks:
   retry_config:
     retries: 3
     delay: 30
+    max_delay: 300
     exponential_backoff: true
   timeout: null
   type: data_loader
@@ -28,6 +29,7 @@ blocks:
   retry_config:
     retries: 3
     delay: 30
+    max_delay: 300
     exponential_backoff: true
   timeout: null
   type: data_loader
