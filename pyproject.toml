@@ -9,5 +9,4 @@ dependencies = [
     "mage-ml==0.9.9",
     "polars>=2.2.0",
     "skforecast>=0.28.0",
-    "tqdm>=4.70.2",
 ]

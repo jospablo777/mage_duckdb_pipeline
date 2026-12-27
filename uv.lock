@@ -1297,7 +1297,6 @@ dependencies = [
     { name = "mage-ml" },
     { name = "polars" },
     { name = "skforecast" },
-    { name = "tqdm" },
 ]
 
 [package.metadata]
@@ -1306,7 +1305,6 @@ requires-dist = [
     { name = "mage-ml", specifier = "==0.9.9" },
     { name = "polars", specifier = ">=2.2.0" },
     { name = "skforecast", specifier = ">=0.28.0" },
-    { name = "tqdm", specifier = ">=4.70.2" },
 ]
 
 [[package]]

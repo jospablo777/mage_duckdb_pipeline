@@ -1,4 +1,5 @@
 import polars as pl
+from utils.progress import report
 if 'transformer' not in globals():
     from mage_ai.data_preparation.decorators import transformer
 if 'test' not in globals():
@@ -12,9 +13,9 @@ def transform_volume(data, *args, **kwargs):
     """
     Ingests data from the upstream parent block and creates new volume related variables.
 
-    We compute the liters from the size of the bottle and the number of bottles. The API has its
-    own sales_liters, but it lost its decimals from November 2025 to January 2026: six bottles of
-    750 mL appear as 4 liters instead of 4.5.
+    We compute the liters ourselves, with the size of the bottle and the number of bottles. The API
+    has its own sales_liters, but between November 2025 and January 2026 it lost its decimals: six
+    bottles of 750 mL are 4.5 liters, and there you will find 4.
 
     New variables:
         total_volume_ordered_L (Float64): total volume ordered of the product, in liters.
@@ -32,11 +33,11 @@ def transform_volume(data, *args, **kwargs):
     data = data.with_columns(
         # Volume ordered
         liters.alias("total_volume_ordered_L"),
-        # Volume/revenue ratio. Free bottles have no ratio.
+        # Volume/revenue ratio. Some rows have zero dollars, and there we leave a null.
         pl.when(dollars != 0).then(liters / dollars).alias("volume_to_revenue_ratio"),
     )
 
-    print("Volume-based features, computed.")
+    report("Computing the volume-based features.", **kwargs)
     return data
 
 
@@ -52,7 +53,7 @@ def test_total_volume_col(output, *args) -> None:
 @test
 def test_volume_to_revenue_is_finite(output, *args) -> None:
     """
-    No row divides by zero dollars.
+    We didn't divide by zero dollars in any row.
     """
     infinite = output.select(pl.col("volume_to_revenue_ratio").is_infinite().sum()).collect().item()
     assert infinite == 0, f"{infinite:,} rows have an infinite volume to revenue ratio"
@@ -61,7 +62,8 @@ def test_volume_to_revenue_is_finite(output, *args) -> None:
 @test
 def test_total_volume_matches_api(output, *args) -> None:
     """
-    Our liters agree with the ones the API publishes, within 5 % over the whole batch.
+    Our liters are close to the ones the API publishes. We accept a difference of 5 % in the total,
+    enough for the months that lost their decimals.
     """
     ours, published = output.select(
         pl.col("total_volume_ordered_L").sum(), pl.col("sales_liters").sum()

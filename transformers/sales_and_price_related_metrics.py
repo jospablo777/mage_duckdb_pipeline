@@ -1,4 +1,5 @@
 import polars as pl
+from utils.progress import report
 if 'transformer' not in globals():
     from mage_ai.data_preparation.decorators import transformer
 if 'test' not in globals():
@@ -13,8 +14,8 @@ def transform_price_and_sales(data, *args, **kwargs):
     """
     Ingests data from the upstream parent block and creates new 'price and sales' related variables.
 
-    The first two need the price the state pays and the price it charges, and the API publishes
-    them only for sales since July 2025. They are null before that date.
+    The first two need the price the state pays and the price it charges. The API publishes both
+    only for the sales since July 2025, so you will find nulls before that date.
 
     New variables:
         gov_profit_margin (Float64): captures the per-bottle profitability for the government.
@@ -33,8 +34,8 @@ def transform_price_and_sales(data, *args, **kwargs):
     price = pl.col("bottle_price")
     volume = pl.col("bottle_volume_ml")
 
-    # A few products have a volume or a cost of zero. Dividing by them gives infinity, and one
-    # infinite value is enough to ruin an average, so those rows get a null.
+    # A few products have a volume or a cost of zero. If we divide by zero we get infinity, and a
+    # single infinite value ruins the average of the whole column. We leave a null in those rows.
     data = data.with_columns(
         # Government profit margin
         margin.alias("gov_profit_margin"),
@@ -46,7 +47,7 @@ def transform_price_and_sales(data, *args, **kwargs):
         pl.when(volume > 0).then(price / (volume / ML_PER_GALLON)).alias("price_per_gallon"),
     )
 
-    print("Sales and price related metrics, computed.")
+    report("Computing the sales and price related metrics.", **kwargs)
     return data
 
 
@@ -71,7 +72,7 @@ def test_price_per_gallon_col(output, *args) -> None:
 @test
 def test_markup_is_finite(output, *args) -> None:
     """
-    No row divides by a cost of zero.
+    We didn't divide by a cost of zero in any row.
     """
     infinite = output.select(pl.col("gov_retail_markup_percentage").is_infinite().sum()).collect().item()
     assert infinite == 0, f"{infinite:,} rows have an infinite markup"
@@ -80,7 +81,7 @@ def test_markup_is_finite(output, *args) -> None:
 @test
 def test_price_per_liter_is_finite(output, *args) -> None:
     """
-    No row divides by a volume of zero.
+    We didn't divide by a volume of zero in any row.
     """
     infinite = output.select(pl.col("price_per_liter").is_infinite().sum()).collect().item()
     assert infinite == 0, f"{infinite:,} rows have an infinite price per liter"

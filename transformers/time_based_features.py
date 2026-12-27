@@ -1,9 +1,11 @@
 import polars as pl
+from utils.progress import report
 if 'transformer' not in globals():
     from mage_ai.data_preparation.decorators import transformer
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
+# Polars counts the days from Monday = 1 to Sunday = 7
 SATURDAY = 6
 
 
@@ -34,7 +36,7 @@ def transform_time(data, *args, **kwargs):
         pl.col("ordered_on").dt.quarter().alias("quarter"),
     )
 
-    print("Time-based features, computed.")
+    report("Computing the time-based features.", **kwargs)
     return data
 
 

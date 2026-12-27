@@ -1,14 +1,15 @@
 import datetime as dt
 import polars as pl
-if 'data_exporter' not in globals():
-    from mage_ai.data_preparation.decorators import data_exporter
+from utils.progress import report
+if 'transformer' not in globals():
+    from mage_ai.data_preparation.decorators import transformer
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
-# The columns of our table, in order, with their types. In a database this would be the
-# CREATE TABLE statement. Parquet files have no such thing, so we keep it here.
+# The columns of our table, in order, with their types. In a database you would write this in a
+# CREATE TABLE statement. We store Parquet files, which don't have one, so we write it here.
 TABLE_SCHEMA = {
-    # As published by the API
+    # These come from the API
     "invoice_id": pl.String,
     "ordered_on": pl.Date,
     "store_no": pl.String,
@@ -32,7 +33,7 @@ TABLE_SCHEMA = {
     "sales_dollars": pl.Float64,
     "sales_liters": pl.Float64,
     "sales_gallons": pl.Float64,
-    # Added by our transformers
+    # These are the ones our transformers added
     "liquor_type": pl.String,
     "bottle_price": pl.Float64,
     "is_premium": pl.Boolean,
@@ -48,21 +49,23 @@ TABLE_SCHEMA = {
     "quarter": pl.Int8,
 }
 
+# Every type that product_transformations can produce
 LIQUOR_TYPES = {
     "Vodka", "Whisky", "Rum", "Schnapps", "Tequila", "Brandy", "Gin", "Mezcal", "Cream", "Other",
 }
 
-# The first year with sales in the API
+# The API has sales since 2012
 FIRST_DAY = dt.date(2012, 1, 1)
 
 
-@data_exporter
+@transformer
 def enforce_schema(data, *args, **kwargs):
     """
     Gives the data the columns, the order and the types of our table.
 
-    A missing column, or a value that doesn't fit its type, stops the pipeline before we write
-    anything. A new column in the API is left out until we add it to TABLE_SCHEMA.
+    This is our last check before we store the data. If a column is missing, or if a value doesn't
+    fit its type, the pipeline stops here and the files you already have stay as they were. If one
+    day the API brings a new column, we leave it out until you add it to TABLE_SCHEMA.
 
     Args:
         data (pl.LazyFrame): the output from the upstream parent block.
@@ -70,6 +73,7 @@ def enforce_schema(data, *args, **kwargs):
     Returns:
         pl.LazyFrame: the same rows, ready to be stored.
     """
+    report(f"Checking the {len(TABLE_SCHEMA)} columns of our table.", **kwargs)
     return data.select(
         pl.col(name).cast(dtype) for name, dtype in TABLE_SCHEMA.items()
     )
@@ -86,7 +90,7 @@ def test_schema(output, *args) -> None:
 @test
 def test_dates_are_possible(output, *args) -> None:
     """
-    There are no sales before the first year of the data set, and none from the future.
+    We have no sales from before the data set started, and none from the future.
     """
     today = dt.date.today()
     wrong = (
@@ -101,7 +105,8 @@ def test_dates_are_possible(output, *args) -> None:
 @test
 def test_liquor_types_are_known(output, *args) -> None:
     """
-    The liquor types are the ones our dashboards expect.
+    We only have liquor types that we know. A new one would be missing from the filters and colors
+    of a dashboard, and nobody would notice.
     """
     found = output.select(pl.col("liquor_type").unique()).collect().to_series().to_list()
     unknown = set(found) - LIQUOR_TYPES

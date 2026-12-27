@@ -1,1 +1,7 @@
-Here are stored the DuckDB databases (.duckdb).
+The pipelines store their data in this folder:
+
+raw/                     what we download from the API, one Parquet file per year
+iowa_liquor_sales/       the result of the Python pipeline, one Parquet file per month
+iowa_liquor_sales_rust/  the result of the Rust pipeline, with the same files
+
+Git ignores the three of them, because together they need more than 2 GB.

@@ -138,7 +138,7 @@ blocks:
   name: enforce_table_schema
   retry_config: null
   timeout: null
-  type: data_exporter
+  type: transformer
   upstream_blocks:
   - time_based_features
   uuid: enforce_table_schema
@@ -196,10 +196,11 @@ variable_types:
     min: 1
     max: 50
     required: true
-    description: How many years a run downloads at most.
+    description: How many years a run downloads at most. The default covers all of
+      them. Use 1 to try the pipeline.
 variables:
   DATASET_ID: 1051
   DOMAIN: idh-be.iowa.gov
   TABLE_DIR: data/iowa_liquor_sales
-  YEARS_PER_RUN: 5
+  YEARS_PER_RUN: 50
 widgets: []

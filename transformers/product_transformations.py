@@ -1,4 +1,5 @@
 import polars as pl
+from utils.progress import report
 if 'transformer' not in globals():
     from mage_ai.data_preparation.decorators import transformer
 if 'test' not in globals():
@@ -12,6 +13,9 @@ PREMIUM_PRICE = 30
 def transform(data, *args, **kwargs):
     """
     Ingests data from the upstream parent block and creates new product related variables.
+
+    The data arrives as a LazyFrame, which is a plan. Here we add our steps to the plan, and Polars
+    runs it when MageML stores the output of the block, with a batch of rows at a time.
 
     New variables:
         liquor_type (String): classifies the liquor in a category (Whisky, Tequila, ...).
@@ -28,8 +32,9 @@ def transform(data, *args, **kwargs):
     category = pl.col("category_name").str
 
     data = data.with_columns(
-        # Categorize liquors. The first pattern that matches wins, and \b marks the start of a
-        # word: without it, BUTTERSCOTCH SCHNAPPS would be a scotch.
+        # Categorize liquors. Polars checks the patterns in order and stays with the first one
+        # that matches. The \b means "here starts a word". Without it, BUTTERSCOTCH SCHNAPPS would
+        # end up as a whisky, because it has SCOTCH inside.
         pl.when(category.contains("VODK")).then(pl.lit("Vodka"))
         .when(category.contains(r"WHISK|\bSCOTCH|BOURBON")).then(pl.lit("Whisky"))
         .when(category.contains("RUM")).then(pl.lit("Rum"))
@@ -41,8 +46,9 @@ def transform(data, *args, **kwargs):
         .when(category.contains("CREAM")).then(pl.lit("Cream"))
         .otherwise(pl.lit("Other"))
         .alias("liquor_type"),
-        # Price of a bottle. The API publishes the retail price only since July 2025, so we
-        # compute our own and use the same definition for every year.
+        # Price of a bottle. The API publishes the retail price only for the sales since July
+        # 2025. We want to compare all the years, so we compute the price the same way for all.
+        # Where there are no bottles there is no price: when() without otherwise() gives a null.
         pl.when(pl.col("sales_bottles") != 0)
         .then(pl.col("sales_dollars") / pl.col("sales_bottles"))
         .round(2)
@@ -56,7 +62,7 @@ def transform(data, *args, **kwargs):
         (pl.col("bottle_price") >= PREMIUM_PRICE).alias("is_premium"),
     )
 
-    print("Product-related new variables, generated.")
+    report("Generating the product-related variables.", **kwargs)
     return data
 
 

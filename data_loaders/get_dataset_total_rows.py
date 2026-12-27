@@ -10,7 +10,8 @@ def get_total_of_rows(*args, **kwargs):
     """
     Gets the total of rows of our data set in the Iowa Data Hub.
 
-    No pipeline uses this block. It is handy to check the size of a data set from a notebook.
+    Our pipeline doesn't use this block. We keep it because it is handy to check the size of a data
+    set from a notebook.
 
     Returns:
         total_rows (int): total of rows in the data set.
@@ -19,7 +20,7 @@ def get_total_of_rows(*args, **kwargs):
     response = requests.get(url, timeout=60)
     response.raise_for_status()
 
-    # The API lists every data set in a single answer
+    # The API answers with the list of all its data sets, so here we look for ours
     rows = {dataset["id"]: dataset["numRows"] for dataset in response.json()["data"]}
     return rows[kwargs["DATASET_ID"]]
 
@@ -35,6 +36,6 @@ def test_output_is_a_number(output, *args) -> None:
 @test
 def test_data_set_is_not_empty(output, *args) -> None:
     """
-    A data set without rows means that we have the wrong DATASET_ID.
+    If the data set has no rows, we are probably using the wrong DATASET_ID.
     """
     assert output > 0, "The data set has no rows"
