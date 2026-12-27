@@ -59,7 +59,7 @@ impl Year {
     }
 }
 
-/// Tells you how the downloads are going, with a line for every 5 % of the rows.
+/// Tells you how the downloads are going, with a line for every 5% of the rows.
 ///
 /// The API doesn't say how many bytes a file has, but it does say how many rows. In a CSV file
 /// each row is a line, so we count the line breaks to know how much is left.
@@ -82,7 +82,7 @@ impl Progress {
         if percent(now) / 5 > percent(before) / 5 {
             let left = self.start.elapsed().as_secs_f64() * (self.total as f64 / now as f64 - 1.0);
             println!(
-                "{:3} %  {:.1} of {:.1} million rows, {:.1} minutes left.",
+                "{:3}%  {:.1} of {:.1} million rows, {:.1} minutes left.",
                 percent(now),
                 now as f64 / 1e6,
                 self.total as f64 / 1e6,

@@ -150,7 +150,9 @@ def load_data_from_api(schema,
         .select(
             "year",
             "rows",
-            pl.format("https://{}/api/v1/datasets/{}/rows.csv", pl.lit(kwargs["DOMAIN"]), "dataset_id").alias("url"),
+            pl.format(
+                "https://{}/api/v1/datasets/{}/rows.csv", pl.lit(kwargs["DOMAIN"]), "dataset_id"
+            ).alias("url"),
         )
     )
 

@@ -121,7 +121,7 @@ fn rules() -> Result<Vec<(&'static str, Expr)>> {
             "rows with an infinite volume_to_revenue_ratio",
             col("volume_to_revenue_ratio").is_infinite().sum(),
         ),
-        // Our liters are close to the ones the API publishes. We accept a difference of 5 % in the
+        // Our liters are close to the ones the API publishes. We accept a difference of 5% in the
         // total, enough for the months that lost their decimals. Without rows, 0 / 0 gives NaN.
         (
             "total of liters too far from the API",

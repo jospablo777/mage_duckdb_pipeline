@@ -84,7 +84,7 @@ def test_schema(output, *args) -> None:
     """
     The data has the columns of our table, in the same order and with the same types.
     """
-    assert output.collect_schema() == pl.Schema(TABLE_SCHEMA), "The schema is not the one in TABLE_SCHEMA"
+    assert output.collect_schema() == pl.Schema(TABLE_SCHEMA), "The schema is not our TABLE_SCHEMA"
 
 
 @test

@@ -62,7 +62,7 @@ def test_volume_to_revenue_is_finite(output, *args) -> None:
 @test
 def test_total_volume_matches_api(output, *args) -> None:
     """
-    Our liters are close to the ones the API publishes. We accept a difference of 5 % in the total,
+    Our liters are close to the ones the API publishes. We accept a difference of 5% in the total,
     enough for the months that lost their decimals.
     """
     ours, published = output.select(
