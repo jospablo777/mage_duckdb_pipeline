@@ -1,0 +1,203 @@
+blocks:
+- color: null
+  configuration: {}
+  downstream_blocks:
+  - rust/pull_data_from_socrata
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: rust
+  name: rust/get_schema_from_metadata
+  retry_config:
+    retries: 3
+    delay: 30
+    exponential_backoff: true
+  timeout: null
+  type: data_loader
+  upstream_blocks: []
+  uuid: rust/get_schema_from_metadata
+- color: null
+  configuration: {}
+  downstream_blocks:
+  - rust/pull_data_from_socrata
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: rust
+  name: rust/soda_records_per_year
+  retry_config:
+    retries: 3
+    delay: 30
+    exponential_backoff: true
+  timeout: null
+  type: data_loader
+  upstream_blocks: []
+  uuid: rust/soda_records_per_year
+- color: teal
+  configuration: {}
+  downstream_blocks:
+  - rust/pull_data_from_socrata
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: rust
+  name: rust/check_local_db
+  retry_config: null
+  timeout: null
+  type: custom
+  upstream_blocks: []
+  uuid: rust/check_local_db
+- color: null
+  configuration: {}
+  downstream_blocks:
+  - rust/product_transformations
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: rust
+  name: rust/pull_data_from_socrata
+  retry_config: null
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - rust/get_schema_from_metadata
+  - rust/soda_records_per_year
+  - rust/check_local_db
+  uuid: rust/pull_data_from_socrata
+- color: null
+  configuration: {}
+  downstream_blocks:
+  - rust/sales_and_price_related_metrics
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: rust
+  name: rust/product_transformations
+  retry_config: null
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - rust/pull_data_from_socrata
+  uuid: rust/product_transformations
+- color: null
+  configuration: {}
+  downstream_blocks:
+  - rust/volume_based_features
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: rust
+  name: rust/sales_and_price_related_metrics
+  retry_config: null
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - rust/product_transformations
+  uuid: rust/sales_and_price_related_metrics
+- color: null
+  configuration: {}
+  downstream_blocks:
+  - rust/time_based_features
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: rust
+  name: rust/volume_based_features
+  retry_config: null
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - rust/sales_and_price_related_metrics
+  uuid: rust/volume_based_features
+- color: null
+  configuration: {}
+  downstream_blocks:
+  - rust/enforce_table_schema
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: rust
+  name: rust/time_based_features
+  retry_config: null
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - rust/volume_based_features
+  uuid: rust/time_based_features
+- color: null
+  configuration: {}
+  downstream_blocks:
+  - rust/export_polars_to_parquet
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: rust
+  name: rust/enforce_table_schema
+  retry_config: null
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - rust/time_based_features
+  uuid: rust/enforce_table_schema
+- color: null
+  configuration: {}
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: rust
+  name: rust/export_polars_to_parquet
+  retry_config: null
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - rust/enforce_table_schema
+  uuid: rust/export_polars_to_parquet
+cache_block_output_in_memory: false
+callbacks: []
+concurrency_config: {}
+conditionals: []
+created_at: '2026-12-27 12:00:00+00:00'
+data_integration: null
+description: Iowa liquor sales from the Iowa Data Hub to monthly Parquet files, with
+  Rust and Polars.
+executor_config: {}
+executor_count: 1
+executor_type: null
+extensions: {}
+name: socrata_iowa_liquor_pipeline_rust
+notification_config: {}
+retry_config: {}
+run_pipeline_in_one_process: false
+settings:
+  triggers: null
+spark_config: {}
+tags: []
+type: python
+uuid: socrata_iowa_liquor_pipeline_rust
+variable_types:
+  DATASET_ID:
+    type: integer
+    required: true
+    description: 'Data set we read the schema from: all the sales since 2012.'
+  DOMAIN:
+    type: string
+    required: true
+    description: Address of the Iowa Data Hub API.
+  TABLE_DIR:
+    type: string
+    required: true
+    description: Folder of the monthly Parquet files.
+  YEARS_PER_RUN:
+    type: integer
+    min: 1
+    max: 50
+    required: true
+    description: How many years a run downloads at most. The default covers all of
+      them. Use 1 to try the pipeline.
+variables:
+  DATASET_ID: 1051
+  DOMAIN: idh-be.iowa.gov
+  TABLE_DIR: data/iowa_liquor_sales_rust
+  YEARS_PER_RUN: 50
+widgets: []

@@ -238,9 +238,8 @@ DO_NOT_COMMIT
 data/raw/
 data/iowa_liquor_sales*/
 
-# -------------------------
-# Rust blocks: MageML generates this folder
-rust/.mage/
+# Copies of the project and of the API that the benchmark uses
+benchmarks/work/
 
 # -------------------------
 # DuckDB databases

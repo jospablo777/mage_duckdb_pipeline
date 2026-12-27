@@ -1,0 +1,27 @@
+# The crates of our Rust blocks. Polars comes with mage-block, the crate of MageML.
+
+[workspace]
+resolver = "3"
+members = [".mage/blocks/*"]
+
+[workspace.dependencies]
+mage-block = { path = ".mage/sdk" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# HTTP client. Polars uses version 0.12 too, so Cargo compiles it once for both.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls-native-roots"] }
+# The API packs its files without compression, so we don't need any decompression feature
+zip = { version = "9", default-features = false }
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+incremental = true
+debug = false
+lto = false
+strip = "symbols"
+
+# MageML adds this line to every project: its version of the SQL Server driver
+[patch.crates-io]
+tiberius = { path = ".mage/sdk/vendor/tiberius" }
