@@ -1,4 +1,7 @@
+use std::time::Duration;
+
 use mage::prelude::*;
+use reqwest::blocking::Client;
 use serde::Deserialize;
 
 /// The list of data sets, as the API sends it.
@@ -33,7 +36,15 @@ fn load_data(vars: Vars) -> Result<DataFrame> {
     let domain: String = vars.get("DOMAIN")?;
     let url = format!("https://{domain}/api/v1/datasets/");
 
-    let catalog: Catalog = reqwest::blocking::get(url)?.error_for_status()?.json()?;
+    // On a slow day the API takes half a minute to answer, and reqwest gives up after 30 seconds if
+    // we don't say anything. We give it a whole minute.
+    let catalog: Catalog = Client::builder()
+        .timeout(Duration::from_secs(60))
+        .build()?
+        .get(url)
+        .send()?
+        .error_for_status()?
+        .json()?;
 
     let mut years = Vec::new();
     let mut rows = Vec::new();

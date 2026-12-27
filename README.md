@@ -86,7 +86,7 @@ This command gets the complete data set, all the way to the monthly files. It te
   <img src="communication/img/diagrams/terminal-light.svg" alt="The terminal during the first load. Four years have landed and three more are downloading, each with its progress bar. Another bar adds up all the years: 34%, 12 of 35.5 million rows, 7 minutes left.">
 </picture>
 
-The first load downloads 7 GB. With my connection of 90 Mbps it takes 12 minutes, and more than 11 of them are the download. If something interrupts the run, use the same command again. It continues from the years that landed in `data/raw`. When there is nothing new, the pipeline finishes in a second and a half.
+The first load downloads 7 GB. With my connection of 90 Mbps it takes 12 minutes, and more than 11 of them are the download. If something interrupts the run, use the same command again. It continues from the years that landed in `data/raw`. When there is nothing new, the pipeline finishes in a few seconds.
 
 If you want to stop it yourself, press `Ctrl+\`. MageML 0.9.9 ignores `Ctrl+C` until the current block ends.
 

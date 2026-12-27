@@ -1,4 +1,7 @@
+use std::time::Duration;
+
 use mage::prelude::*;
+use reqwest::blocking::Client;
 use serde::Deserialize;
 
 /// The columns our transformers work with. If Iowa renames one of them, we want to find out here,
@@ -48,7 +51,15 @@ fn load_data(vars: Vars) -> Result<DataFrame> {
     let dataset_id: i64 = vars.get("DATASET_ID")?;
     let url = format!("https://{domain}/api/v1/datasets/{dataset_id}/columns.json");
 
-    let columns: Vec<ApiColumn> = reqwest::blocking::get(url)?.error_for_status()?.json()?;
+    // On a slow day the API takes half a minute to answer, and reqwest gives up after 30 seconds if
+    // we don't say anything. We give it a whole minute.
+    let columns: Vec<ApiColumn> = Client::builder()
+        .timeout(Duration::from_secs(60))
+        .build()?
+        .get(url)
+        .send()?
+        .error_for_status()?
+        .json()?;
 
     let schema: Schema = columns
         .into_iter()

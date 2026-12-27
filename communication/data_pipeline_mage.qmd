@@ -414,7 +414,7 @@ REQUIRED_COLUMNS = {
 def load_data_schema_from_api(*args, **kwargs):
     # DOMAIN and DATASET_ID are pipeline variables
     url = 'https://{DOMAIN}/api/v1/datasets/{DATASET_ID}/columns.json'.format(**kwargs) # <7>
-    response = requests.get(url, timeout=60)
+    response = requests.get(url, timeout=60) # <8>
     response.raise_for_status() # <8>
 
     schema = { # <9>
@@ -443,7 +443,7 @@ def test_required_columns(schema, *args) -> None:
 5. The `@test` decorator defines a test function for validating the output. We write one decorator per test, so when something fails, the message tells us exactly what it was.
 6. The `HUB_TO_POLARS` dictionary maps the data types of the API to the corresponding Polars types.
 7. The endpoint URL is generated using the global variables `DOMAIN` and `DATASET_ID`, which arrive in `kwargs`. You can change their values in the pipeline without touching the code.
-8. If the API answers with an error, we stop here. Without this line, we would try to read the error message as if it were our schema.
+8. We wait up to one minute for the answer, because the API has slow days. If it answers with an error, `raise_for_status()` stops the block here. Otherwise we would try to read the error message as if it were our schema.
 9. A dictionary comprehension maps the column names to their Polars types. If a type is not in `HUB_TO_POLARS`, we read the column as text, since any value can be read as text.
 10. If Iowa renames a column that our transformers need, we find out now, with a message that says which one.
 :::
@@ -452,7 +452,10 @@ def test_required_columns(schema, *args) -> None:
 Filename: [`data_loaders/rust/get_schema_from_metadata.rs`](https://github.com/jospablo777/mage_duckdb_pipeline/blob/main/data_loaders/rust/get_schema_from_metadata.rs)
 
 ```rust
+use std::time::Duration;
+
 use mage::prelude::*; // <1>
+use reqwest::blocking::Client;
 use serde::Deserialize; // <2>
 
 const REQUIRED_COLUMNS: [&str; 9] = [
@@ -489,7 +492,13 @@ fn load_data(vars: Vars) -> Result<DataFrame> { // <4>
     let dataset_id: i64 = vars.get("DATASET_ID")?;
     let url = format!("https://{domain}/api/v1/datasets/{dataset_id}/columns.json");
 
-    let columns: Vec<ApiColumn> = reqwest::blocking::get(url)?.error_for_status()?.json()?; // <6>
+    let columns: Vec<ApiColumn> = Client::builder() // <6>
+        .timeout(Duration::from_secs(60))
+        .build()?
+        .get(url)
+        .send()?
+        .error_for_status()?
+        .json()?; // <6>
 
     let schema: Schema = columns // <7>
         .into_iter()
@@ -517,7 +526,7 @@ fn test_required_columns(output: &DataFrame) -> Result<()> { // <8>
 3. The data types of the API and their equivalents in Polars. The `_` covers any other type. We read those columns as text, since any value can be read as text.
 4. Rust has no decorators. MageML recognizes the function by its name: `load_data` in a data loader, `transform` in a transformer, `export_data` in a data exporter, and `custom` in a custom block.
 5. The variables of the pipeline arrive in `vars`. The `?` at the end means "if this failed, stop here and return the error". You will see it a lot.
-6. Three steps in one line: it sends the request, stops if the API answers with an error, and reads the JSON as a list of `ApiColumn`.
+6. We send the request and wait up to one minute for the answer, because the API has slow days, and `reqwest` gives up after 30 seconds if we don't say anything. If the API answers with an error, we stop here. If not, we read the JSON as a list of `ApiColumn`.
 7. Rust blocks give tables to each other. The Python block returns a dictionary, and here we return a table without rows that has the names and the types of the columns.
 8. A function whose name starts with `test_` is a test. If it returns an error, the block fails.
 :::
@@ -619,7 +628,13 @@ fn load_data(vars: Vars) -> Result<DataFrame> {
     let domain: String = vars.get("DOMAIN")?;
     let url = format!("https://{domain}/api/v1/datasets/");
 
-    let catalog: Catalog = reqwest::blocking::get(url)?.error_for_status()?.json()?; // <3>
+    let catalog: Catalog = Client::builder() // <3>
+        .timeout(Duration::from_secs(60))
+        .build()?
+        .get(url)
+        .send()?
+        .error_for_status()?
+        .json()?; // <3>
 
     let mut years = Vec::new();
     let mut rows = Vec::new();
@@ -1836,7 +1851,7 @@ If something interrupts the run, run the same command again. The years that land
 4/10 pull_data_from_socrata  12 of them landed in an earlier run, so we don't download them again.
 ```
 
-If you want to interrupt it yourself, press `Ctrl+\`. MageML 0.9.9 ignores `Ctrl+C` until the current block ends[^18]. And if you run the pipeline when you are up to date, it notices that there is nothing new and finishes in a second and a half.
+If you want to interrupt it yourself, press `Ctrl+\`. MageML 0.9.9 ignores `Ctrl+C` until the current block ends[^18]. And if you run the pipeline when you are up to date, it notices that there is nothing new and finishes in a few seconds.
 
 Here are some other commands that you will find useful:
 
@@ -1881,7 +1896,7 @@ There is a detail that can break the chain without you noticing. A Rust test rec
 
 ## Should I manually run the pipeline whenever I need to update the data?
 
-Running the pipeline in your terminal might be an option, but not the most appealing one, depending on your use case. The Iowa Liquor data set is updated once per month, in the first days of the month (the last time was on December 5, 2026), and we don't know the exact day. But our pipeline looks at the catalog before it downloads anything. When there is nothing new, a run costs us a second and a half, so it can run every day, and we'll have the new month the day it comes out. We can configure a trigger for this, and it is very easy to do:
+Running the pipeline in your terminal might be an option, but not the most appealing one, depending on your use case. The Iowa Liquor data set is updated once per month, in the first days of the month (the last time was on December 5, 2026), and we don't know the exact day. But our pipeline looks at the catalog before it downloads anything. When there is nothing new, a run costs us a few seconds, so it can run every day, and we'll have each new month less than a day after it comes out. We can configure a trigger for this, and it is very easy to do:
 
 ```bash
 uv run mage triggers create . socrata_iowa_liquor_pipeline \
@@ -2174,7 +2189,7 @@ mezcal_stores_sf <- mezcal_stores %>%
 mezcal_stores_sf
 ```
 
-We displayed a print of the contents of our `sf` object so you can get a sense of what it is: a data frame with geospatial metadata and geometry types. DuckDB has some extensions that make geospatial types available, but we are not using them here to avoid adding more complexity to the upstream system.
+We displayed a print of the contents of our `sf` object so you can get a sense of what it is: a data frame with geospatial metadata and geometry types. DuckDB has its own [type for geometries](https://duckdb.org/docs/2.0/sql/data_types/geometry), and an [extension](https://duckdb.org/docs/2.0/core_extensions/spatial/overview) with the functions to work with them, but we are not using them here to avoid adding more complexity to the upstream system.
 
 Let's continue with our map. We will create the map using the `leaflet` library; it is easy to use and has beautiful and usable results. We feed this visualization with the `sf` object we just created.
 

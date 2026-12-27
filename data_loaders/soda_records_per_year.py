@@ -21,6 +21,8 @@ def load_data_from_api(*args, **kwargs):
                                          the id of its data set (dataset_id).
     """
     url = 'https://{DOMAIN}/api/v1/datasets/'.format(**kwargs) # DOMAIN is a pipeline variable
+    # On a slow day the API takes half a minute to answer, so we give it a whole one. Without a
+    # timeout, requests waits forever.
     response = requests.get(url, timeout=60)
     response.raise_for_status()
 

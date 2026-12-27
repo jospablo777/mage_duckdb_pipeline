@@ -37,6 +37,8 @@ def load_data_schema_from_api(*args, **kwargs):
     """
     # DOMAIN and DATASET_ID are pipeline variables
     url = 'https://{DOMAIN}/api/v1/datasets/{DATASET_ID}/columns.json'.format(**kwargs)
+    # On a slow day the API takes half a minute to answer, so we give it a whole one. Without a
+    # timeout, requests waits forever.
     response = requests.get(url, timeout=60)
     response.raise_for_status()
 
