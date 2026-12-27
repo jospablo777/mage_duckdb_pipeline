@@ -1,0 +1,149 @@
+--- a/transformers/product_transformations.py
++++ b/transformers/product_transformations.py
+@@ -23,29 +23,29 @@
+     """
+     data = data.with_columns(
+         # Categorize liquors
+-        pl.when(pl.col("category_name").str.contains("VODK")).then("Vodka")
+-        .when(pl.col("category_name").str.contains("WHISK")).then("Whisky")
+-        .when(pl.col("category_name").str.contains("RUM")).then("Rum")
+-        .when(pl.col("category_name").str.contains("SCHN")).then("Schnapps")
+-        .when(pl.col("category_name").str.contains("TEQ")).then("Tequila")
++        pl.when(pl.col("category_name").str.contains("VODK")).then(pl.lit("Vodka"))
++        .when(pl.col("category_name").str.contains("WHISK")).then(pl.lit("Whisky"))
++        .when(pl.col("category_name").str.contains("RUM")).then(pl.lit("Rum"))
++        .when(pl.col("category_name").str.contains("SCHN")).then(pl.lit("Schnapps"))
++        .when(pl.col("category_name").str.contains("TEQ")).then(pl.lit("Tequila"))
+         .when(
+             pl.col("category_name").str.contains("BRANDIE")
+             | pl.col("category_name").str.contains("BRANDY")
+-            ).then("Brandy")
+-        .when(pl.col("category_name").str.contains("GIN")).then("Gin")
+-        .when(pl.col("category_name").str.contains("MEZC")).then("Mezcal")
++            ).then(pl.lit("Brandy"))
++        .when(pl.col("category_name").str.contains("GIN")).then(pl.lit("Gin"))
++        .when(pl.col("category_name").str.contains("MEZC")).then(pl.lit("Mezcal"))
+         .when(
+             pl.col("category_name").str.contains("CREM")
+             | pl.col("category_name").str.contains("CREAM")
+-            ).then("Cream")
+-        .otherwise("Other")
++            ).then(pl.lit("Cream"))
++        .otherwise(pl.lit("Other"))
+         .alias("liquor_type"),
+         # Is premium
+         (pl.col("state_bottle_retail") >= 30).alias("is_premium"),
+         # Bottle size category
+-        pl.when(pl.col("bottle_volume_ml") < 500).then("small")
+-        .when((pl.col("bottle_volume_ml") >= 500) & (pl.col("bottle_volume_ml") < 1000)).then("medium")
+-        .otherwise("large")
++        pl.when(pl.col("bottle_volume_ml") < 500).then(pl.lit("small"))
++        .when((pl.col("bottle_volume_ml") >= 500) & (pl.col("bottle_volume_ml") < 1000)).then(pl.lit("medium"))
++        .otherwise(pl.lit("large"))
+         .alias("bottle_size")
+         )
+ 
+@@ -66,7 +66,7 @@
+     Test the new liquor_type column.
+     """
+     assert output.get_column("liquor_type") is not None, 'The column liquor_type is undefined'
+-    assert output.get_column("liquor_type").dtype is pl.Utf8, "The new variable type doesn't match"
++    assert output.get_column("liquor_type").dtype == pl.Utf8, "The new variable type doesn't match"
+ 
+ @test
+ def test_is_premium_col(output, *args) -> None:
+@@ -74,7 +74,7 @@
+     Test the new is_premium column.
+     """
+     assert output.get_column("is_premium") is not None, 'The column is_premium is undefined'
+-    assert output.get_column("is_premium").dtype is pl.Boolean, "The new variable type doesn't match"
++    assert output.get_column("is_premium").dtype == pl.Boolean, "The new variable type doesn't match"
+ 
+ @test
+ def test_bottle_size_col(output, *args) -> None:
+@@ -82,4 +82,4 @@
+     Test the new bottle_size column.
+     """
+     assert output.get_column("bottle_size") is not None, 'The column bottle_size is undefined'
+-    assert output.get_column("bottle_size").dtype is pl.Utf8, "The new variable type doesn't match"
++    assert output.get_column("bottle_size").dtype == pl.Utf8, "The new variable type doesn't match"
+--- a/transformers/sales_and_price_related_metrics.py
++++ b/transformers/sales_and_price_related_metrics.py
+@@ -64,7 +64,7 @@
+     Test the new gov_profit_margin column.
+     """
+     assert output.get_column("gov_profit_margin") is not None, 'The column gov_profit_margin is undefined'
+-    assert output.get_column("gov_profit_margin").dtype is pl.Float64, "The new variable type doesn't match"
++    assert output.get_column("gov_profit_margin").dtype == pl.Float64, "The new variable type doesn't match"
+ 
+ @test
+ def test_gov_retail_markup_col(output, *args) -> None:
+@@ -72,7 +72,7 @@
+     Test the new retail_markup_percentage column.
+     """
+     assert output.get_column("gov_retail_markup_percentage") is not None, 'The column gov_retail_markup_percentage is undefined'
+-    assert output.get_column("gov_retail_markup_percentage").dtype is pl.Float64, "The new variable type doesn't match"
++    assert output.get_column("gov_retail_markup_percentage").dtype == pl.Float64, "The new variable type doesn't match"
+ 
+ @test
+ def test_price_per_liter_col(output, *args) -> None:
+@@ -80,7 +80,7 @@
+     Test the new price_per_liter column.
+     """
+     assert output.get_column("price_per_liter") is not None, 'The column price_per_liter is undefined'
+-    assert output.get_column("price_per_liter").dtype is pl.Float64, "The new variable type doesn't match"
++    assert output.get_column("price_per_liter").dtype == pl.Float64, "The new variable type doesn't match"
+ 
+ @test
+ def test_price_per_gallon_col(output, *args) -> None:
+@@ -88,4 +88,4 @@
+     Test the new price_per_gallon column.
+     """
+     assert output.get_column("price_per_gallon") is not None, 'The column price_per_gallon is undefined'
+-    assert output.get_column("price_per_gallon").dtype is pl.Float64, "The new variable type doesn't match"
++    assert output.get_column("price_per_gallon").dtype == pl.Float64, "The new variable type doesn't match"
+--- a/transformers/time_based_features.py
++++ b/transformers/time_based_features.py
+@@ -48,7 +48,7 @@
+     Test the new week_day column.
+     """
+     assert output.get_column("week_day") is not None, 'The column week_day is undefined'
+-    assert output.get_column("week_day").dtype is pl.UInt32, "The new variable type doesn't match"
++    assert output.get_column("week_day").dtype == pl.Int8, "The new variable type doesn't match"
+ 
+ @test
+ def test_is_weekend_output(output, *args) -> None:
+@@ -56,7 +56,7 @@
+     Test the new is_weekend column.
+     """
+     assert output.get_column("is_weekend") is not None, 'The column is_weekend is undefined'
+-    assert output.get_column("is_weekend").dtype is pl.Boolean, "The new variable type doesn't match"
++    assert output.get_column("is_weekend").dtype == pl.Boolean, "The new variable type doesn't match"
+ 
+ @test
+ def test_quarter_output(output, *args) -> None:
+@@ -64,4 +64,4 @@
+     Test the new quarter column.
+     """
+     assert output.get_column("quarter") is not None, 'The column quarter is undefined'
+-    assert output.get_column("quarter").dtype is pl.UInt32, "The new variable type doesn't match"
+\ No newline at end of file
++    assert output.get_column("quarter").dtype == pl.Int8, "The new variable type doesn't match"
+\ No newline at end of file
+--- a/transformers/volume_based_features.py
++++ b/transformers/volume_based_features.py
+@@ -51,7 +51,7 @@
+     Test the new total_volume_ordered_L column.
+     """
+     assert output.get_column("total_volume_ordered_L") is not None, 'The column total_volume_ordered_L is undefined'
+-    assert output.get_column("total_volume_ordered_L").dtype is pl.Float64, "The new variable type doesn't match"
++    assert output.get_column("total_volume_ordered_L").dtype == pl.Float64, "The new variable type doesn't match"
+ 
+ @test
+ def test_volume_to_revenue_output(output, *args) -> None:
+@@ -59,4 +59,4 @@
+     Test the new volume_to_revenue_ratio column.
+     """
+     assert output.get_column("volume_to_revenue_ratio") is not None, 'The column volume_to_revenue_ratio is undefined'
+-    assert output.get_column("volume_to_revenue_ratio").dtype is pl.Float64, "The new variable type doesn't match"
++    assert output.get_column("volume_to_revenue_ratio").dtype == pl.Float64, "The new variable type doesn't match"

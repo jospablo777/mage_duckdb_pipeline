@@ -1,0 +1,134 @@
+--- a/data_loaders/get_schema_from_metadata.py
++++ b/data_loaders/get_schema_from_metadata.py
+@@ -8,10 +8,10 @@
+ 
+ # Map API data types to polars types
+ SODA_TO_POLARS = {
+-    "text": pl.Utf8,
+-    "number": pl.Float64,  # Use Float64 to handle both integers and floats
+-    "calendar_date": pl.Datetime("us"),
+-    "floating_timestamp": pl.Datetime("us"),  # Microsecond precision
++    "STRING": pl.Utf8,
++    "INTEGER": pl.Float64,  # Use Float64 to handle both integers and floats
++    "FLOAT": pl.Float64,
++    "DATE": pl.Date,
+ }
+ 
+ 
+@@ -35,15 +35,12 @@
+         - Columns with names starting with ":@computed_" are excluded to filter out 
+           metadata or non-data columns.
+     """
+-    url = 'https://{DOMAIN}/api/views/{DATASET_ID}'.format(**kwargs) # Data URL, DOMAIN and DATASET_ID are global variables in kwargs
++    url = 'https://{DOMAIN}/api/v1/datasets/{DATASET_ID}/columns.json'.format(**kwargs)
+     response = requests.get(url)
+ 
+-    metadata = response.json()
+-    columns = metadata.get("columns", [])
+     schema = {
+-        col["fieldName"]: SODA_TO_POLARS.get(col["dataTypeName"], pl.Utf8)
+-        for col in columns
+-        if not col["fieldName"].startswith(":@computed_") # Filters out columns that are not ins the data
++        col["name"]: SODA_TO_POLARS.get(col["type"], pl.Utf8)
++        for col in response.json()
+         }
+     
+     return schema
+--- a/data_loaders/pull_data_from_socrata.py
++++ b/data_loaders/pull_data_from_socrata.py
+@@ -2,8 +2,18 @@
+ import polars as pl
+ import requests
+ from math import ceil
++from zipfile import ZipFile
+ from concurrent.futures import ThreadPoolExecutor, as_completed # Concurrency
+ from tqdm import tqdm # Progress bar
++
++# The names of the columns in the old API
++OLD_NAMES = {
++    "invoice_id": "invoice_line_no", "ordered_on": "date", "store_no": "store", "store_name": "name",
++    "store_address": "address", "store_city": "city", "store_zip_code": "zipcode",
++    "county_fips_code": "county_number", "county_name": "county", "category_code": "category",
++    "vendor_number": "vendor_no", "item_no": "itemno", "sales_bottles": "sale_bottles",
++    "sales_dollars": "sale_dollars", "sales_liters": "sale_liters", "sales_gallons": "sale_gallons",
++}
+ if 'data_loader' not in globals():
+     from mage_ai.data_preparation.decorators import data_loader
+ if 'test' not in globals():
+@@ -28,12 +38,9 @@
+         records_per_year (pl.DataFrame): number of records available for each year in the SODA DB. It is taken as a reference to set the limit for the records to retrieve according each year.
+     """
+ 
+-    DOMAIN     = 'data.iowa.gov'
+-    DATASET_ID = 'm3tr-qhgy'
+-    base_url   = f"https://{DOMAIN}/resource/{DATASET_ID}.csv?"
+-    query_url  = "$where=date_extract_y(date)={}&$limit={}"
++    DOMAIN     = kwargs['DOMAIN']
+     records_per_year = records_per_year.with_columns(
+-    pl.format(base_url + query_url, pl.col("year"), pl.col("rows")).alias("url")
++    pl.format(f"https://{DOMAIN}/api/v1/datasets/{{}}/rows.csv", pl.col("dataset_id")).alias("url")
+     )
+ 
+     # If last year in our DuckDB is the last year in SODA DB, fetch only that year
+@@ -66,7 +73,16 @@
+             response = requests.get(data_url)
+             response.raise_for_status()  # Raise an error for bad responses
+             #print(f"Data fetched successfully from: {data_url}") # Useful to debug, but too verbose
+-            return pl.read_csv(io.StringIO(response.text), schema = schema)
++            # The new API sends a zip archive with the year in several CSV files
++            archive = ZipFile(io.BytesIO(response.content))
++            data = pl.concat([
++                pl.read_csv(io.StringIO(archive.read(name).decode()), schema = schema)
++                for name in archive.namelist()
++            ])
++            # The rest of the pipeline uses the names of the old API, which had one more column
++            data = data.rename(OLD_NAMES).with_columns(pl.lit(None, pl.Utf8).alias("store_location"))
++            columns = data.columns
++            return data.select(columns[:7] + ["store_location"] + columns[7:-1])
+         except Exception as e:
+             print(f"Error fetching data from {data_url}: {e}")
+             return pl.DataFrame(schema = schema)  # Return an empty DataFrame on failure
+--- a/data_loaders/soda_records_per_year.py
++++ b/data_loaders/soda_records_per_year.py
+@@ -15,13 +15,18 @@
+     Returns:
+         data (pl.DataDrame): data frame with the years present in the SODA database, and the number of records in each year.
+     """
+-    # SoQL to get the the number of invoices per year
+-    data_url = "https://data.iowa.gov/resource/m3tr-qhgy.csv?$select=date_extract_y(date) AS year, count(invoice_line_no) AS rows&$group=date_extract_y(date)"
++    # The catalog of the Iowa Data Hub has the number of rows per year
++    data_url = "https://{DOMAIN}/api/v1/datasets/".format(**kwargs)
+     print("\n")
+     print("Fetching the records-per-year metadata. This might take a couple minutes..")
+     response = requests.get(data_url)
+     print("Done! We have our year record metadata.\n")
+-    data = pl.read_csv(io.StringIO(response.text))
++    prefix = "Iowa Liquor Sales, "
++    data = pl.DataFrame([
++        {"year": int(d["title"][len(prefix):]), "rows": d["numRows"], "dataset_id": d["id"]}
++        for d in response.json()["data"]
++        if d["title"].startswith(prefix) and d["title"][len(prefix):].isdigit()
++    ])
+     
+     return data
+ 
+--- a/pipelines/socrata_iowa_liquor_pipeline/metadata.yaml
++++ b/pipelines/socrata_iowa_liquor_pipeline/metadata.yaml
+@@ -195,7 +195,6 @@
+ extensions: {}
+ name: socrata_iowa_liquor_pipeline
+ notification_config: {}
+-remote_variables_dir: null
+ retry_config: {}
+ run_pipeline_in_one_process: false
+ settings:
+@@ -205,7 +204,6 @@
+ type: python
+ uuid: socrata_iowa_liquor_pipeline
+ variables:
+-  DATASET_ID: m3tr-qhgy
+-  DOMAIN: data.iowa.gov
+-variables_dir: /home/jose-p/.mage_data/mage_gx_duckdb
++  DATASET_ID: 1051
++  DOMAIN: idh-be.iowa.gov
+ widgets: []

@@ -1,0 +1,380 @@
+pipeline,years,second,message
+old,5,1.84,WARNING:traitlets:Message signing is disabled.  This is insecure and not recommended!
+old,5,1.84,WARNING:traitlets:Message signing is disabled.  This is insecure and not recommended!
+old,5,1.9,DBT library not installed.
+old,5,2.05,Fetching the records-per-year metadata. This might take a couple minutes..
+old,5,2.09,Done! We have our year record metadata.
+old,5,2.13,The table doesn't exist; assigning rows_in_db=0
+old,5,2.19,SODA data pull started.
+old,5,2.19,"Years to be fetched: 2012, 2013, 2014, 2015, 2016."
+old,5,4.77,"Fetching data:   0%|          | 0/5 [00:00<?, ?it/s]"
+old,5,4.94,"Fetching data:  20%|██        | 1/5 [00:02<00:10,  2.58s/it]"
+old,5,6.57,"Fetching data:  40%|████      | 2/5 [00:02<00:03,  1.16s/it]"
+old,5,6.78,"Fetching data:  80%|████████  | 4/5 [00:04<00:00,  1.06it/s]"
+old,5,6.78,"Fetching data: 100%|██████████| 5/5 [00:04<00:00,  1.39it/s]"
+old,5,6.78,"Fetching data: 100%|██████████| 5/5 [00:04<00:00,  1.09it/s]"
+old,5,16.44,"Product-related new variables, generated."
+old,5,22.85,"Sales and price related metrics, computed."
+old,5,29.12,"Volume-based features, computed."
+old,5,37.01,"Time-based features, computed."
+old,5,77.64,Data loaded to your DuckDB database!
+old,5,77.82,Pipeline run completed.
+old_on_mageml,5,0.86,The table doesn't exist; assigning rows_in_db=0
+old_on_mageml,5,0.9,Fetching the records-per-year metadata. This might take a couple minutes..
+old_on_mageml,5,0.92,Done! We have our year record metadata.
+old_on_mageml,5,1.27,--------------------------------------------------------------
+old_on_mageml,5,1.27,1/1 tests passed.
+old_on_mageml,5,1.31,--------------------------------------------------------------
+old_on_mageml,5,1.31,1/1 tests passed.
+old_on_mageml,5,1.32,--------------------------------------------------------------
+old_on_mageml,5,1.32,1/1 tests passed.
+old_on_mageml,5,1.35,SODA data pull started.
+old_on_mageml,5,1.35,"Years to be fetched: 2012, 2013, 2014, 2015, 2016."
+old_on_mageml,5,2.88,"Fetching data:   0%|          | 0/5 [00:00<?, ?it/s]"
+old_on_mageml,5,3.43,"Fetching data:  20%|██        | 1/5 [00:01<00:06,  1.53s/it]"
+old_on_mageml,5,4.56,"Fetching data:  60%|██████    | 3/5 [00:02<00:01,  1.67it/s]"
+old_on_mageml,5,4.77,"Fetching data:  80%|████████  | 4/5 [00:03<00:00,  1.27it/s]"
+old_on_mageml,5,4.77,"Fetching data: 100%|██████████| 5/5 [00:03<00:00,  1.69it/s]"
+old_on_mageml,5,4.77,"Fetching data: 100%|██████████| 5/5 [00:03<00:00,  1.46it/s]"
+old_on_mageml,5,5.99,--------------------------------------------------------------
+old_on_mageml,5,5.99,3/3 tests passed.
+old_on_mageml,5,6.2,"Product-related new variables, generated."
+old_on_mageml,5,7.17,--------------------------------------------------------------
+old_on_mageml,5,7.17,4/4 tests passed.
+old_on_mageml,5,7.23,"Sales and price related metrics, computed."
+old_on_mageml,5,8.2,--------------------------------------------------------------
+old_on_mageml,5,8.2,5/5 tests passed.
+old_on_mageml,5,8.25,"Volume-based features, computed."
+old_on_mageml,5,9.26,--------------------------------------------------------------
+old_on_mageml,5,9.26,3/3 tests passed.
+old_on_mageml,5,9.33,"Time-based features, computed."
+old_on_mageml,5,10.47,--------------------------------------------------------------
+old_on_mageml,5,10.47,4/4 tests passed.
+old_on_mageml,5,11.54,--------------------------------------------------------------
+old_on_mageml,5,11.54,2/2 tests passed.
+old_on_mageml,5,19.38,Data loaded to your DuckDB database!
+old_on_mageml,5,19.58,Block                             Seconds  Tests
+old_on_mageml,5,19.58,get_schema_from_metadata             0.57  1/1 passed
+old_on_mageml,5,19.58,soda_records_per_year                0.58  1/1 passed
+old_on_mageml,5,19.58,check_local_db                       0.53  1/1 passed
+old_on_mageml,5,19.58,pull_data_from_socrata               4.68  3/3 passed
+old_on_mageml,5,19.58,product_transformations              1.16  4/4 passed
+old_on_mageml,5,19.58,sales_and_price_related_metrics      1.01  5/5 passed
+old_on_mageml,5,19.58,volume_based_features                1.05  3/3 passed
+old_on_mageml,5,19.58,time_based_features                  1.18  4/4 passed
+old_on_mageml,5,19.58,create_duckdb_table                  1.07  2/2 passed
+old_on_mageml,5,19.58,export_polars_to_duckdb              7.81  -
+old_on_mageml,5,19.58,"24 tests in 10 blocks, all passed."
+old_on_mageml,5,20.1,"Recorded as pipeline run 4 (mage run-diff, mage reproduce)."
+old_on_mageml,5,20.13,Pipeline run completed.
+python,5,0.69,"3/10 check_local_db  There is no local data yet, so this is our first load."
+python,5,0.7,1/10 get_schema_from_metadata  The data set has 23 columns.
+python,5,0.72,"2/10 soda_records_per_year  The API has 35,501,592 rows in 15 years."
+python,5,0.92,--------------------------------------------------------------
+python,5,0.92,2/2 tests passed.
+python,5,0.93,--------------------------------------------------------------
+python,5,0.93,3/3 tests passed.
+python,5,0.95,--------------------------------------------------------------
+python,5,0.95,2/2 tests passed.
+python,5,0.97,"4/10 pull_data_from_socrata  Years to be fetched: 2012, 2013, 2014, 2015, 2016."
+python,5,2.09,"2012: 2,082,059 rows landed."
+python,5,2.33,"2014: 2,097,796 rows landed."
+python,5,2.8,"2013: 2,063,763 rows landed."
+python,5,3.19,"2015: 2,184,483 rows landed."
+python,5,3.41,"2016: 2,279,893 rows landed."
+python,5,3.42,  All the years    ━━━━━━━━━━━━━━━━━━━━━━ 100% 10.7 of 10.7 million rows 0:00:00
+python,5,3.78,--------------------------------------------------------------
+python,5,3.78,3/3 tests passed.
+python,5,3.79,5/10 product_transformations  Generating the product-related variables.
+python,5,4.23,--------------------------------------------------------------
+python,5,4.23,6/6 tests passed.
+python,5,4.25,6/10 sales_and_price_related_metrics  Computing the sales and price related metrics.
+python,5,4.66,--------------------------------------------------------------
+python,5,4.66,4/4 tests passed.
+python,5,4.67,7/10 volume_based_features  Computing the volume-based features.
+python,5,5.22,--------------------------------------------------------------
+python,5,5.22,3/3 tests passed.
+python,5,5.23,8/10 time_based_features  Computing the time-based features.
+python,5,5.68,--------------------------------------------------------------
+python,5,5.68,3/3 tests passed.
+python,5,5.69,9/10 enforce_table_schema  Checking the 36 columns of our table.
+python,5,6.16,--------------------------------------------------------------
+python,5,6.16,3/3 tests passed.
+python,5,6.2,"10/10 export_polars_to_parquet  Storing 10,707,994 rows, month by month."
+python,5,6.84,Writing the files ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+python,5,6.85,10/10 export_polars_to_parquet  Done! 60 monthly files (269 MB) in data/iowa_liquor_sales.
+python,5,6.87,--------------------------------------------------------------
+python,5,6.87,1/1 tests passed.
+python,5,6.88,Block                             Seconds  Tests
+python,5,6.88,get_schema_from_metadata             0.35  2/2 passed
+python,5,6.88,soda_records_per_year                0.33  3/3 passed
+python,5,6.88,check_local_db                       0.32  2/2 passed
+python,5,6.88,pull_data_from_socrata               2.82  3/3 passed
+python,5,6.88,product_transformations              0.45  6/6 passed
+python,5,6.88,sales_and_price_related_metrics      0.42  4/4 passed
+python,5,6.88,volume_based_features                0.55  3/3 passed
+python,5,6.88,time_based_features                  0.45  3/3 passed
+python,5,6.88,enforce_table_schema                 0.47  3/3 passed
+python,5,6.88,export_polars_to_parquet             0.70  1/1 passed
+python,5,6.88,"30 tests in 10 blocks, all passed."
+python,5,7.43,"Recorded as pipeline run 11 (mage run-diff, mage reproduce)."
+python,5,7.44,Pipeline run completed.
+rust,5,0.68,"There is no local data yet, so this is our first load."
+rust,5,0.69,The data set has 23 columns.
+rust,5,0.7,The API has 35501592 rows in 15 years.
+rust,5,0.96,----------------------------------------------------------------------------------------------------------------------------
+rust,5,0.96,2/2 tests passed.--------------------------------------------------------------
+rust,5,0.96,1/1 tests passed.
+rust,5,0.96,3/3 tests passed.
+rust,5,1.15,----- block rust/pull_data_from_socrata -----
+rust,5,1.23,"Years to be fetched: 2012, 2013, 2014, 2015, 2016."
+rust,5,1.28,"  5 %  0.5 of 10.7 million rows, 0.0 minutes left."
+rust,5,1.3," 10 %  1.1 of 10.7 million rows, 0.0 minutes left."
+rust,5,1.33," 15 %  1.6 of 10.7 million rows, 0.0 minutes left."
+rust,5,1.36," 20 %  2.1 of 10.7 million rows, 0.0 minutes left."
+rust,5,1.4," 25 %  2.7 of 10.7 million rows, 0.0 minutes left."
+rust,5,1.43," 30 %  3.2 of 10.7 million rows, 0.0 minutes left."
+rust,5,1.46," 35 %  3.8 of 10.7 million rows, 0.0 minutes left."
+rust,5,1.49," 40 %  4.3 of 10.7 million rows, 0.0 minutes left."
+rust,5,1.52," 45 %  4.8 of 10.7 million rows, 0.0 minutes left."
+rust,5,1.55," 50 %  5.4 of 10.7 million rows, 0.0 minutes left."
+rust,5,1.58," 55 %  5.9 of 10.7 million rows, 0.0 minutes left."
+rust,5,2.26,2012: 2082059 rows landed.
+rust,5,2.28," 60 %  6.4 of 10.7 million rows, 0.0 minutes left."
+rust,5,2.33," 65 %  7.0 of 10.7 million rows, 0.0 minutes left."
+rust,5,2.37," 70 %  7.5 of 10.7 million rows, 0.0 minutes left."
+rust,5,2.41," 75 %  8.0 of 10.7 million rows, 0.0 minutes left."
+rust,5,3.08,2014: 2097796 rows landed.
+rust,5,3.1," 80 %  8.6 of 10.7 million rows, 0.0 minutes left."
+rust,5,3.14," 85 %  9.1 of 10.7 million rows, 0.0 minutes left."
+rust,5,3.19," 90 %  9.6 of 10.7 million rows, 0.0 minutes left."
+rust,5,3.23," 95 %  10.2 of 10.7 million rows, 0.0 minutes left."
+rust,5,3.27,"100 %  10.7 of 10.7 million rows, 0.0 minutes left."
+rust,5,3.75,2013: 2063763 rows landed.
+rust,5,4.42,2015: 2184483 rows landed.
+rust,5,5.14,2016: 2279893 rows landed.
+rust,5,5.14,----- block rust/product_transformations -----
+rust,5,5.14,Generating the product-related variables.
+rust,5,5.15,----- block rust/sales_and_price_related_metrics -----
+rust,5,5.15,Computing the sales and price related metrics.
+rust,5,5.15,----- block rust/volume_based_features -----
+rust,5,5.15,Computing the volume-based features.
+rust,5,5.15,----- block rust/time_based_features -----
+rust,5,5.15,Computing the time-based features.
+rust,5,5.15,----- block rust/enforce_table_schema -----
+rust,5,5.15,Checking the 36 columns of our table.
+rust,5,5.39,"13 rules checked, and all the rows follow them."
+rust,5,5.39,----- block rust/export_polars_to_parquet -----
+rust,5,5.43,"Storing 10707994 rows, month by month."
+rust,5,7.25,Done! 60 monthly files (266 MB) in data/iowa_liquor_sales_rust.
+rust,5,7.27,--------------------------------------------------------------
+rust,5,7.27,1/1 tests passed.
+rust,5,7.28,Block                                  Seconds  Tests
+rust,5,7.28,rust/check_local_db                       0.50  2/2 passed
+rust,5,7.28,rust/get_schema_from_metadata             0.50  1/1 passed
+rust,5,7.28,rust/soda_records_per_year                0.50  3/3 passed
+rust,5,7.28,rust/pull_data_from_socrata               0.04  -
+rust,5,7.28,rust/product_transformations              0.01  -
+rust,5,7.28,rust/sales_and_price_related_metrics      0.01  -
+rust,5,7.28,rust/volume_based_features                0.01  -
+rust,5,7.28,rust/time_based_features                  0.01  -
+rust,5,7.28,rust/enforce_table_schema                 0.04  -
+rust,5,7.28,rust/export_polars_to_parquet             6.16  1/1 passed
+rust,5,7.28,"7 tests in 10 blocks, all passed."
+rust,5,7.31,"Recorded as pipeline run 12 (mage run-diff, mage reproduce)."
+rust,5,7.31,Pipeline run completed.
+rust_without_chain,5,0.53,"There is no local data yet, so this is our first load."
+rust_without_chain,5,0.53,The data set has 23 columns.
+rust_without_chain,5,0.54,The API has 35501592 rows in 15 years.
+rust_without_chain,5,0.74,----------------------------------------------------------------------------------------------------------------------------
+rust_without_chain,5,0.74,1/1 tests passed.
+rust_without_chain,5,0.74,3/3 tests passed.
+rust_without_chain,5,0.74,--------------------------------------------------------------
+rust_without_chain,5,0.74,2/2 tests passed.
+rust_without_chain,5,0.88,"Years to be fetched: 2012, 2013, 2014, 2015, 2016."
+rust_without_chain,5,0.92,"  5 %  0.5 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,0.95," 10 %  1.1 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,0.98," 15 %  1.6 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,1.01," 20 %  2.1 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,1.04," 25 %  2.7 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,1.07," 30 %  3.2 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,1.1," 35 %  3.8 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,1.13," 40 %  4.3 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,1.16," 45 %  4.8 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,1.19," 50 %  5.4 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,1.22," 55 %  5.9 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,1.93,2012: 2082059 rows landed.
+rust_without_chain,5,1.95," 60 %  6.4 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,2.0," 65 %  7.0 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,2.04," 70 %  7.5 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,2.09," 75 %  8.0 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,2.56,2013: 2063763 rows landed.
+rust_without_chain,5,2.59," 80 %  8.6 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,2.63," 85 %  9.1 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,2.68," 90 %  9.6 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,2.72," 95 %  10.2 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,2.77,"100 %  10.7 of 10.7 million rows, 0.0 minutes left."
+rust_without_chain,5,3.23,2014: 2097796 rows landed.
+rust_without_chain,5,4.02,2015: 2184483 rows landed.
+rust_without_chain,5,4.73,2016: 2279893 rows landed.
+rust_without_chain,5,6.71,Generating the product-related variables.
+rust_without_chain,5,11.31,Computing the sales and price related metrics.
+rust_without_chain,5,16.24,Computing the volume-based features.
+rust_without_chain,5,22.1,Computing the time-based features.
+rust_without_chain,5,28.38,Checking the 36 columns of our table.
+rust_without_chain,5,29.54,"13 rules checked, and all the rows follow them."
+rust_without_chain,5,35.44,"Storing 10707994 rows, month by month."
+rust_without_chain,5,47.92,Done! 60 monthly files (266 MB) in data/iowa_liquor_sales_rust.
+rust_without_chain,5,48.08,--------------------------------------------------------------
+rust_without_chain,5,48.08,1/1 tests passed.
+rust_without_chain,5,48.12,Block                                  Seconds  Tests
+rust_without_chain,5,48.12,rust/soda_records_per_year                0.29  3/3 passed
+rust_without_chain,5,48.12,rust/check_local_db                       0.29  2/2 passed
+rust_without_chain,5,48.12,rust/get_schema_from_metadata             0.29  1/1 passed
+rust_without_chain,5,48.12,rust/pull_data_from_socrata               5.40  -
+rust_without_chain,5,48.12,rust/product_transformations              4.50  -
+rust_without_chain,5,48.12,rust/sales_and_price_related_metrics      4.85  -
+rust_without_chain,5,48.12,rust/volume_based_features                5.59  -
+rust_without_chain,5,48.12,rust/time_based_features                  6.28  -
+rust_without_chain,5,48.12,rust/enforce_table_schema                 6.55  -
+rust_without_chain,5,48.12,rust/export_polars_to_parquet            14.01  1/1 passed
+rust_without_chain,5,48.12,"7 tests in 10 blocks, all passed."
+rust_without_chain,5,48.72,"Recorded as pipeline run 13 (mage run-diff, mage reproduce)."
+rust_without_chain,5,48.73,Pipeline run completed.
+python,15,0.66,"3/10 check_local_db  There is no local data yet, so this is our first load."
+python,15,0.67,1/10 get_schema_from_metadata  The data set has 23 columns.
+python,15,0.68,"2/10 soda_records_per_year  The API has 35,501,592 rows in 15 years."
+python,15,0.89,--------------------------------------------------------------
+python,15,0.89,2/2 tests passed.
+python,15,0.89,--------------------------------------------------------------
+python,15,0.89,3/3 tests passed.
+python,15,0.92,--------------------------------------------------------------
+python,15,0.92,2/2 tests passed.
+python,15,0.94,"4/10 pull_data_from_socrata  Years to be fetched: 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026."
+python,15,1.71,"2013: 2,063,763 rows landed."
+python,15,2.15,"2014: 2,097,796 rows landed."
+python,15,2.55,"2012: 2,082,059 rows landed."
+python,15,2.91,"2015: 2,184,483 rows landed."
+python,15,3.38,"2016: 2,279,893 rows landed."
+python,15,3.86,"2017: 2,291,276 rows landed."
+python,15,4.29,"2018: 2,355,558 rows landed."
+python,15,4.71,"2019: 2,380,345 rows landed."
+python,15,5.14,"2020: 2,614,365 rows landed."
+python,15,5.59,"2021: 2,622,712 rows landed."
+python,15,6.01,"2022: 2,564,565 rows landed."
+python,15,6.68,"2023: 2,639,557 rows landed."
+python,15,7.19,"2024: 2,590,975 rows landed."
+python,15,7.47,"2025: 2,490,620 rows landed."
+python,15,7.72,"2026: 2,243,625 rows landed."
+python,15,7.72,  All the years    ━━━━━━━━━━━━━━━━━━━━━━ 100% 35.5 of 35.5 million rows 0:00:00
+python,15,9.04,--------------------------------------------------------------
+python,15,9.04,3/3 tests passed.
+python,15,9.06,5/10 product_transformations  Generating the product-related variables.
+python,15,10.58,--------------------------------------------------------------
+python,15,10.58,6/6 tests passed.
+python,15,10.6,6/10 sales_and_price_related_metrics  Computing the sales and price related metrics.
+python,15,12.12,--------------------------------------------------------------
+python,15,12.12,4/4 tests passed.
+python,15,12.13,7/10 volume_based_features  Computing the volume-based features.
+python,15,13.93,--------------------------------------------------------------
+python,15,13.93,3/3 tests passed.
+python,15,13.95,8/10 time_based_features  Computing the time-based features.
+python,15,15.69,--------------------------------------------------------------
+python,15,15.69,3/3 tests passed.
+python,15,15.7,9/10 enforce_table_schema  Checking the 36 columns of our table.
+python,15,17.39,--------------------------------------------------------------
+python,15,17.39,3/3 tests passed.
+python,15,17.48,"10/10 export_polars_to_parquet  Storing 35,501,592 rows, month by month."
+python,15,19.76,Writing the files ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:02
+python,15,19.76,10/10 export_polars_to_parquet  Done! 179 monthly files (918 MB) in data/iowa_liquor_sales.
+python,15,19.81,--------------------------------------------------------------
+python,15,19.81,1/1 tests passed.
+python,15,19.82,Block                             Seconds  Tests
+python,15,19.82,get_schema_from_metadata             0.35  2/2 passed
+python,15,19.82,soda_records_per_year                0.32  3/3 passed
+python,15,19.82,check_local_db                       0.32  2/2 passed
+python,15,19.82,pull_data_from_socrata               8.11  3/3 passed
+python,15,19.82,product_transformations              1.53  6/6 passed
+python,15,19.82,sales_and_price_related_metrics      1.53  4/4 passed
+python,15,19.82,volume_based_features                1.80  3/3 passed
+python,15,19.82,time_based_features                  1.75  3/3 passed
+python,15,19.82,enforce_table_schema                 1.69  3/3 passed
+python,15,19.82,export_polars_to_parquet             2.41  1/1 passed
+python,15,19.82,"30 tests in 10 blocks, all passed."
+python,15,21.7,"Recorded as pipeline run 19 (mage run-diff, mage reproduce)."
+python,15,21.7,Pipeline run completed.
+rust,15,0.83,"There is no local data yet, so this is our first load."
+rust,15,0.85,The data set has 23 columns.
+rust,15,0.85,The API has 35501592 rows in 15 years.
+rust,15,1.16,----------------------------------------------------------------------------------------------------------------------------
+rust,15,1.16,2/2 tests passed.
+rust,15,1.16,1/1 tests passed.
+rust,15,1.16,--------------------------------------------------------------
+rust,15,1.16,3/3 tests passed.
+rust,15,1.27,----- block rust/pull_data_from_socrata -----
+rust,15,1.35,"Years to be fetched: 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026."
+rust,15,1.46,"  5 %  1.8 of 35.5 million rows, 0.0 minutes left."
+rust,15,1.68," 10 %  3.6 of 35.5 million rows, 0.0 minutes left."
+rust,15,1.78," 15 %  5.3 of 35.5 million rows, 0.0 minutes left."
+rust,15,2.67,2012: 2082059 rows landed.
+rust,15,2.76," 20 %  7.1 of 35.5 million rows, 0.1 minutes left."
+rust,15,3.65,2013: 2063763 rows landed.
+rust,15,3.7," 25 %  8.9 of 35.5 million rows, 0.1 minutes left."
+rust,15,3.85," 30 %  10.7 of 35.5 million rows, 0.1 minutes left."
+rust,15,4.58,2014: 2097796 rows landed.
+rust,15,4.73," 35 %  12.4 of 35.5 million rows, 0.1 minutes left."
+rust,15,5.51,2015: 2184483 rows landed.
+rust,15,5.64," 40 %  14.2 of 35.5 million rows, 0.1 minutes left."
+rust,15,6.45,2016: 2279893 rows landed.
+rust,15,6.51," 45 %  16.0 of 35.5 million rows, 0.1 minutes left."
+rust,15,7.54,2017: 2291276 rows landed.
+rust,15,7.55," 50 %  17.8 of 35.5 million rows, 0.1 minutes left."
+rust,15,7.7," 55 %  19.5 of 35.5 million rows, 0.1 minutes left."
+rust,15,8.57,2018: 2355558 rows landed.
+rust,15,8.65," 60 %  21.3 of 35.5 million rows, 0.1 minutes left."
+rust,15,9.67,2019: 2380345 rows landed.
+rust,15,9.68," 65 %  23.1 of 35.5 million rows, 0.1 minutes left."
+rust,15,9.84," 70 %  24.9 of 35.5 million rows, 0.1 minutes left."
+rust,15,10.8,2020: 2614365 rows landed.
+rust,15,10.9," 75 %  26.6 of 35.5 million rows, 0.1 minutes left."
+rust,15,11.93,2021: 2622712 rows landed.
+rust,15,11.98," 80 %  28.4 of 35.5 million rows, 0.0 minutes left."
+rust,15,12.13," 85 %  30.2 of 35.5 million rows, 0.0 minutes left."
+rust,15,13.04,2022: 2564565 rows landed.
+rust,15,13.16," 90 %  32.0 of 35.5 million rows, 0.0 minutes left."
+rust,15,14.16,2023: 2639557 rows landed.
+rust,15,14.23," 95 %  33.7 of 35.5 million rows, 0.0 minutes left."
+rust,15,14.38,"100 %  35.5 of 35.5 million rows, 0.0 minutes left."
+rust,15,15.22,2024: 2590975 rows landed.
+rust,15,16.12,2025: 2490620 rows landed.
+rust,15,17.04,2026: 2243625 rows landed.
+rust,15,17.04,----- block rust/product_transformations -----
+rust,15,17.04,Generating the product-related variables.
+rust,15,17.04,----- block rust/sales_and_price_related_metrics -----
+rust,15,17.04,Computing the sales and price related metrics.
+rust,15,17.04,----- block rust/volume_based_features -----
+rust,15,17.04,Computing the volume-based features.
+rust,15,17.04,----- block rust/time_based_features -----
+rust,15,17.04,Computing the time-based features.
+rust,15,17.04,----- block rust/enforce_table_schema -----
+rust,15,17.04,Checking the 36 columns of our table.
+rust,15,17.87,"13 rules checked, and all the rows follow them."
+rust,15,17.87,----- block rust/export_polars_to_parquet -----
+rust,15,17.98,"Storing 35501592 rows, month by month."
+rust,15,27.91,Done! 179 monthly files (900 MB) in data/iowa_liquor_sales_rust.
+rust,15,27.97,--------------------------------------------------------------
+rust,15,27.97,1/1 tests passed.
+rust,15,27.98,Block                                  Seconds  Tests
+rust,15,27.98,rust/soda_records_per_year                0.54  3/3 passed
+rust,15,27.98,rust/get_schema_from_metadata             0.54  1/1 passed
+rust,15,27.98,rust/check_local_db                       0.54  2/2 passed
+rust,15,27.98,rust/pull_data_from_socrata               0.00  -
+rust,15,27.98,rust/product_transformations              0.00  -
+rust,15,27.98,rust/sales_and_price_related_metrics      0.00  -
+rust,15,27.98,rust/volume_based_features                0.00  -
+rust,15,27.98,rust/time_based_features                  0.00  -
+rust,15,27.98,rust/enforce_table_schema                 0.00  -
+rust,15,27.98,rust/export_polars_to_parquet            26.73  1/1 passed
+rust,15,27.98,"7 tests in 10 blocks, all passed."
+rust,15,28.01,"Recorded as pipeline run 22 (mage run-diff, mage reproduce)."
+rust,15,28.02,Pipeline run completed.

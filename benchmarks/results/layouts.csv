@@ -1,0 +1,17 @@
+layout,files,megabytes,question,milliseconds
+DuckDB database,1,2658,Count all the rows,0.2
+DuckDB database,1,2658,Bottles per month and type,34.2
+DuckDB database,1,2658,Top 10 products of 2024,2.7
+DuckDB database,1,2658,All the columns of one month,19.6
+One file per month,179,916,Count all the rows,12.3
+One file per month,179,916,Bottles per month and type,77.3
+One file per month,179,916,Top 10 products of 2024,16.4
+One file per month,179,916,All the columns of one month,37.7
+One file per year,15,896,Count all the rows,5.5
+One file per year,15,896,Bottles per month and type,71.4
+One file per year,15,896,Top 10 products of 2024,10.7
+One file per year,15,896,All the columns of one month,37.5
+One single file,1,896,Count all the rows,15.5
+One single file,1,896,Bottles per month and type,83.0
+One single file,1,896,Top 10 products of 2024,24.9
+One single file,1,896,All the columns of one month,52.9
