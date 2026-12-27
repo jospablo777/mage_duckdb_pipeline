@@ -1,15 +1,13 @@
 [project]
 name = "mage-duckdb-pipeline"
-version = "0.1.0"
-description = "SODA to DuckDB: building a data pipeline for high-performance analytics with modern tools"
+version = "0.2.0"
+description = "Iowa liquor sales, from an API to Parquet files: a data pipeline with MageML, Polars, Rust and DuckDB"
 readme = "README.md"
-requires-python = ">=3.12, <3.13"
+requires-python = ">=3.12,<3.15"
 dependencies = [
-    "duckdb>=1.5.2",
-    "mage-ai==0.9.75",
-    "matplotlib>=3.10.9",
-    "plotly>=6.7.0",
-    "scikit-learn>=1.7.2",
-    "skforecast>=0.22.0",
-    "sktime>=0.40.1",
+    "duckdb>=2.0.1",
+    "mage-ml==0.9.9",
+    "polars>=2.2.0",
+    "skforecast>=0.28.0",
+    "tqdm>=4.70.2",
 ]
