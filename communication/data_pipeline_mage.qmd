@@ -58,12 +58,12 @@ Sys.setenv(RETICULATE_PYTHON = "../.venv/bin/python")
 ::: {.callout-note}
 ## This tutorial was updated in December 2026
 
-I published it in December 2024. Since then, two things changed:
+We published it in December 2024. Since then, two things changed:
 
 1. The State of Iowa retired the Socrata Open Data API (SODA) that we used to get the data. In [June 2026](https://dom.iowa.gov/news/2026-05-19/iowa-open-data-moving-google) it moved everything to the new Iowa Data Hub. The old address answers with an error 404, so the original pipeline couldn't find its data anymore.
-2. The project ran on Mage. Now it runs on [MageML](https://github.com/jospablo777/mage-ml), a modern platform based on Mage that works with the current versions of Python, Polars, and pandas. I maintain it, so don't take me for a neutral judge.
+2. The project ran on Mage. Now it runs on [MageML](https://github.com/jospablo777/mage-ml), a modern platform based on Mage that works with the current versions of Python, Polars, and pandas. We maintain it, so don't take us for neutral judges.
 
-I took the chance to improve the rest too. The pipeline now stores its result in Parquet files, it has a twin written in Rust, and [we measure](#what-we-gained) how much time and RAM we gained. The blocks keep their old names, like `pull_data_from_socrata`, so you can compare them with the [original code](https://github.com/jospablo777/mage_duckdb_pipeline/tree/30ef058).
+We took the chance to improve the rest too. The pipeline now stores its result in Parquet files, it has a twin written in Rust, and [we measure](#what-we-gained) how much time and RAM we gained. The blocks keep their old names, like `pull_data_from_socrata`, so you can compare them with the [original code](https://github.com/jospablo777/mage_duckdb_pipeline/tree/30ef058).
 :::
 
 ## Where are we in the data lifecycle?
@@ -86,7 +86,7 @@ In MageML, each task is a **block**: a file with a function that does the work, 
 
 ### Data manipulation and storage
 
-Why Polars and DuckDB? The answer lies in the size of the data set we're working with. It has 35 million rows, and our final table would take around 10 GB of RAM. My computer has 24 GB, so we don't need a distributed system like Spark. We won't even need those 10 GB: Polars can process a table in small batches, and our whole pipeline will work with around 1 GB. Meanwhile, DuckDB provides a lightweight SQL engine that reads our files directly, without a server to install or maintain. Together, these tools offer a simple solution for our data pipeline.
+Why Polars and DuckDB? The answer lies in the size of the data set we're working with. It has 35 million rows, and our final table would take around 10 GB of RAM. Our computer has 24 GB, so we don't need a distributed system like Spark. We won't even need those 10 GB: Polars can process a table in small batches, and our whole pipeline will work with around 1 GB. Meanwhile, DuckDB provides a lightweight SQL engine that reads our files directly, without a server to install or maintain. Together, these tools offer a simple solution for our data pipeline.
 
 Returning to the data lifecycle diagram, we can land it in a more concrete way to show how our project will be built and executed:
 
@@ -101,7 +101,7 @@ First, we will fetch the data from the Iowa Data Hub through HTTP. After that, w
 - [Polars](https://polars.io/) is a fast data frame library implemented in Rust. You can use it from Python and from Rust, and here we do both.
 - [Apache Parquet](https://parquet.apache.org/) is the format of our files. It stores each column separately and compresses it.
 - [DuckDB](https://duckdb.org/) is a columnar database system designed for analytics. It runs inside of your Python or R session.
-- [uv](https://docs.astral.sh/uv/) is a fast Python package and project manager. It installs the same versions I used, in one command.
+- [uv](https://docs.astral.sh/uv/) is a fast Python package and project manager. It installs the same versions we used, in one command.
 
 We've chosen the [Iowa Liquor Sales](https://data.iowa.gov/catalog/dataset/1051) data set since it is big enough to make this ETL (extract, transform, load) pipeline interesting. In Iowa, the state is [by law](https://www.legis.iowa.gov/docs/code/123.22.pdf) the only wholesaler of liquor, so every store has to buy its bottles from it. Each row of the data is a product that a store bought on a given day.
 
@@ -205,7 +205,7 @@ Then compile the Rust blocks of the project:
 uv run mage rust build .
 ```
 
-The first time, this command compiles Polars too. In my computer that takes two minutes and up to 8 GB of RAM. After that, Rust only compiles what you change, which is a matter of seconds. Do it before you run the Rust pipeline for the first time: three of its blocks start at once, and if nothing is compiled yet, they get in each other's way and the run fails[^17].
+The first time, this command compiles Polars too. In our computer that takes two minutes and up to 8 GB of RAM. After that, Rust only compiles what you change, which is a matter of seconds. Do it before you run the Rust pipeline for the first time: three of its blocks start at once, and if nothing is compiled yet, they get in each other's way and the run fails[^17].
 
 ### Meet MageML
 
@@ -237,7 +237,7 @@ Great! Now that our environment is set up and we've familiarized ourselves with 
 
 The [Iowa Liquor Sales data](https://data.iowa.gov/catalog/dataset/1051) is published by the Iowa Department of Revenue in the Iowa Data Hub, the platform where the agencies of the state share their open data. The hub has an API that allows us to programmatically interact with our data set of interest, so we can retrieve the data via HTTP requests.
 
-I couldn't find any documentation of this API. When that happens to you, look at the download links of the data. The ones of our data set are in [its page of Data.gov](https://catalog.data.gov/dataset/iowa-liquor-sales-january-2012-current), the open data catalog of the US government:
+We couldn't find any documentation of this API. When that happens to you, look at the download links of the data. The ones of our data set are in [its page of Data.gov](https://catalog.data.gov/dataset/iowa-liquor-sales-january-2012-current), the open data catalog of the US government:
 
 ```text
 https://idh-be.iowa.gov/api/v1/datasets/1051/rows.csv
@@ -254,7 +254,7 @@ curl -L https://idh-be.iowa.gov/api/v1/datasets/1051/columns.json
 
 From these answers we learn that, to date, our data set consists of 35,501,592 rows and 23 columns. Now that we know the endpoint and the size of the data, we're ready to pull the data, right?
 
-A sensible approach would be to download `rows.csv` and forget about it. Naturally, I tried the requests first, to find some limitations that were not documented:
+A sensible approach would be to download `rows.csv` and forget about it. Naturally, we tried the requests first, to find some limitations that were not documented:
 
 - We always get the complete data set. There are no filters and no pages, so we can't ask for a single month.
 - We can't continue a download that was interrupted. If your connection fails at 90%, you start again from zero.
@@ -276,14 +276,14 @@ The original API could send the data in pages. A sensible approach was to retrie
 
 ![Later rows of the data couldn't be fetched due to system limits.](img/diagrams/old-api.svg)
 
-Naturally, I started with this approach, to find a limitation in the API that was not documented. When we got to the point of pulling the records around row 20M, the data loader got stuck, and no information was pulled. This might have been by design or due to system limitations in which deep paginations can bog the system[^4], making it an unreliable method to get the data[^5].
+Naturally, we started with this approach, to find a limitation in the API that was not documented. When we got to the point of pulling the records around row 20M, the data loader got stuck, and no information was pulled. This might have been by design or due to system limitations in which deep paginations can bog the system[^4], making it an unreliable method to get the data[^5].
 
 The solution was to query individual batches of invoices corresponding to a specific year. This way, our requests didn't get stuck at an offset of 20 million, as each year contains fewer than 3 million records. The new API has other limits, and it took us to the same place: one year at a time.
 :::
 
 ### Comparing both sources
 
-When a source changes, compare it with the old one before you trust it. I still had the data of the old API in my computer, so I compared both sources, month by month:
+When a source changes, compare it with the old one before you trust it. We still had the data of the old API in our computer, so we compared both sources, month by month:
 
 ```{r}
 #| label: old_source_against_new_source
@@ -689,7 +689,7 @@ After the block runs, you should be able to see the output in the tail of the bl
 
 We see a message indicating that the tests passed, and a table with the number of records for each year. This information will be used to know what to download later, and to check that nothing was lost on the way.
 
-To complete the upstream blocks, we will create another block to check the data available in our computer. I named this block `check_local_db`. It is of type "custom," though it could also have been implemented as a data loader.
+To complete the upstream blocks, we will create another block to check the data available in our computer. We named this block `check_local_db`. It is of type "custom," though it could also have been implemented as a data loader.
 
 :::: {.tabby group="language"}
 ::: {.cell}
@@ -807,7 +807,7 @@ This header is an example of the function we have to write, with the order of th
 - The second parameter corresponds to `soda_records_per_year`.
 - The third parameter corresponds to `check_local_db`.
 
-Before we write the code, let's decide how the block has to behave. The first time, it has to download 15 years, and in my computer that takes more than ten minutes. A lot can happen in ten minutes. The Wi-Fi fails, the laptop goes to sleep, or somebody trips over the router (Little Mai, for instance). When that happens, we want to run the same command again and continue where we were.
+Before we write the code, let's decide how the block has to behave. The first time, it has to download 15 years, and in our computer that takes more than ten minutes. A lot can happen in ten minutes. The Wi-Fi fails, the laptop goes to sleep, or somebody trips over the router (Little Mai, for instance). When that happens, we want to run the same command again and continue where we were.
 
 A simple rule is enough. For each year, we compare the number of rows of the API with the number of rows we have:
 
@@ -1177,7 +1177,7 @@ fn fetch_years(years: &[&Year], schema: &SchemaRef) -> Result<()> {
 :::
 ::::
 
-I expected a big difference with three threads, and this is what I got in my first load:
+We expected a big difference with three threads, and this is what we got in our first load:
 
 ```{r}
 #| label: first_load
@@ -1191,7 +1191,7 @@ I expected a big difference with three threads, and this is what I got in my fir
 both_modes(first_load_chart)
 ```
 
-One of the threads takes almost all of my connection, and the other two advance with what is left. Three downloads at once take as long as one after the other, because my connection was already full with one. If yours is faster than mine, you will notice the difference. The lesson is that more threads help when you are waiting for the server, and they don't make your internet faster.
+One of the threads takes almost all of our connection, and the other two advance with what is left. Three downloads at once take as long as one after the other, because our connection was already full with one. If yours is faster than ours, you will notice the difference. The lesson is that more threads help when you are waiting for the server, and they don't make your internet faster.
 
 #### When something fails
 
@@ -1266,7 +1266,7 @@ The data set offers product descriptions, prices, volumes, and the location of e
 3. `volume_based_features`: develops features related to the liquid volume (liters) of sales.
 4. `time_based_features`: generates temporal variables for time-based analysis.
 
-All of this would fit in a single block. I prefer one block per topic, because each one is short enough to read in one go, you can run it and test it alone, and when something fails you know where to look.
+All of this would fit in a single block. We prefer one block per topic, because each one is short enough to read in one go, you can run it and test it alone, and when something fails you know where to look.
 
 ### A plan instead of a table
 
@@ -1450,7 +1450,7 @@ def test_bottle_price_not_negative(output, *args) -> None:
 3. When a store returns bottles, both the dollars and the bottles are negative, so the price of a bottle is still positive.
 :::
 
-Notice that each new variable has at least one associated test. And that's essentially how a transformation block is structured. The next three transformation blocks follow a similar pattern, so I won't explain them in detail, but feel free to review them as needed.
+Notice that each new variable has at least one associated test. And that's essentially how a transformation block is structured. The next three transformation blocks follow a similar pattern, so we won't explain them in detail, but feel free to review them as needed.
 
 | Block | New variables | Code |
 | --- | --- | --- |
@@ -1479,7 +1479,7 @@ DuckDB is well-known for its analytical queries. It has its own format to store 
 - DuckDB processes the data in chunks (vectors) instead of row by row, and that makes efficient use of the CPU and the memory. For a comprehensive explanation, see [Kersten et al. (2018)](https://vldb.org/pvldb/vol11/p2209-kersten.pdf).
 - Besides excellent documentation, DuckDB has a fantastic community that makes it easy to use this database system. You can get a free copy of "DuckDB in Action" by Needham et al. (2024) on the [MotherDuck](https://motherduck.com/duckdb-book-brief/) webpage[^11].
 
-A DuckDB file is still faster, and I wanted to know how much. I measured four questions that a dashboard could ask, with four ways to store the same data:
+A DuckDB file is still faster, and we wanted to know how much. We measured four questions that a dashboard could ask, with four ways to store the same data:
 
 ```{r}
 #| label: ways_to_store_the_sales
@@ -1493,13 +1493,13 @@ A DuckDB file is still faster, and I wanted to know how much. I measured four qu
 both_modes(layouts_chart)
 ```
 
-The DuckDB file wins, and it takes 2.7 GB of disk, almost three times the size of our Parquet files. With the monthly files, every answer arrives in less than a tenth of a second, and nobody in front of a dashboard will notice the difference. For a pipeline that receives a new month every month, I prefer files that I can replace one by one.
+The DuckDB file wins, and it takes 2.7 GB of disk, almost three times the size of our Parquet files. With the monthly files, every answer arrives in less than a tenth of a second, and nobody in front of a dashboard will notice the difference. For a pipeline that receives a new month every month, we prefer files that we can replace one by one.
 
 Keep in mind that small files have a limit. Ours have around 5 MB, and the documentation of DuckDB [recommends](https://duckdb.org/docs/2.0/guides/performance/file_formats) 100 MB or more. With 179 files it works very well. If we stored one file per store and day, DuckDB would spend more time opening files than reading them.
 
 ### The schema of our table
 
-After we have finished with our data transformers, we can move to the storage. Here, we could have done this by creating only one block, but for the sake of keeping the blocks simple and modular (only one task per block) I decided to create two: one that gives the data the exact shape of our table[^13], and a last one to export it. We will start by analyzing the first one.
+After we have finished with our data transformers, we can move to the storage. Here, we could have done this by creating only one block, but for the sake of keeping the blocks simple and modular (only one task per block) we decided to create two: one that gives the data the exact shape of our table[^13], and a last one to export it. We will start by analyzing the first one.
 
 In a database, you define the columns and their types with a `CREATE TABLE` statement, and the database rejects what doesn't fit. Parquet files don't have anything like that, they accept whatever we write. So we write down the schema of our table, and we check it ourselves:
 
@@ -1636,7 +1636,7 @@ fn transform(data: LazyFrame) -> Result<LazyFrame> {
 :::
 ::::
 
-You may miss the primary key. In the first version, the table had `invoice_line_no` as its primary key, and DuckDB rejected the repeated rows. The catalog of the new source says that `invoice_id` identifies each row, and I checked it before trusting it. It was true until August 2025. Since September 2025, all the products of an invoice have the same `invoice_id`, and each one appears around 20 times. No other column identifies a row, so we protect the table in another way: we replace complete months, and we count the rows at every step.
+You may miss the primary key. In the first version, the table had `invoice_line_no` as its primary key, and DuckDB rejected the repeated rows. The catalog of the new source says that `invoice_id` identifies each row, and we checked it before trusting it. It was true until August 2025. Since September 2025, all the products of an invoice have the same `invoice_id`, and each one appears around 20 times. No other column identifies a row, so we protect the table in another way: we replace complete months, and we count the rows at every step.
 
 ### The exporter
 
@@ -1841,7 +1841,7 @@ Recorded as pipeline run 1 (mage run-diff, mage reproduce).
 Pipeline run completed.
 ```
 
-Look at that table when you want to make a pipeline faster. In my first load, the download took more than 11 minutes, and the six blocks after it took 10 seconds in total, for 35.5 million rows. There is little to win in the transformers, because almost all the time goes to the download.
+Look at that table when you want to make a pipeline faster. In our first load, the download took more than 11 minutes, and the six blocks after it took 10 seconds in total, for 35.5 million rows. There is little to win in the transformers, because almost all the time goes to the download.
 
 If something interrupts the run, run the same command again. The years that landed are safe in `data/raw`, and the pipeline tells you that it continues from them:
 
@@ -1890,11 +1890,11 @@ You don't have to do anything to get this. MageML does it when you run the pipel
 
 ![The Rust pipeline has three blocks on their own, and a chain of seven.](img/screens/compile.webp){width="480" fig-align="center" fig-alt="The Pipeline compilation panel. It lists three Rust blocks and one Rust chain, from pull_data_from_socrata to export_polars_to_parquet, built in 2.5 seconds."}
 
-For me, this is the best part of the Rust pipeline. We can keep one block per task, with its own name, its own file, and its own documentation, and the computer runs them as if we had written one big program.
+For us, this is the best part of the Rust pipeline. We can keep one block per task, with its own name, its own file, and its own documentation, and the computer runs them as if we had written one big program.
 
 There is a detail that can break the chain without you noticing. A Rust test receives the complete output of its block in RAM, so a block with tests can't pass a plan to the next one, and MageML takes it out of the chain. That's why we check our rules inside `enforce_table_schema`, and only the last block has a test.
 
-## Should I manually run the pipeline whenever I need to update the data?
+## Should we manually run the pipeline whenever we need to update the data?
 
 Running the pipeline in your terminal might be an option, but not the most appealing one, depending on your use case. The Iowa Liquor data set is updated once per month, in the first days of the month (the last time was on December 5, 2026), and we don't know the exact day. But our pipeline looks at the catalog before it downloads anything. When there is nothing new, a run costs us a few seconds, so it can run every day, and we'll have each new month less than a day after it comes out. We can configure a trigger for this, and it is very easy to do:
 
@@ -1915,17 +1915,17 @@ The triggers can also live in a file next to the pipeline, so they go to Git wit
 
 ![Progress we've made so far.](img/diagrams/progress-serving.svg)
 
-And our data is ready to be served via SQL! We could go straight to the analysis, but first I want to show you how much we gained with all these changes.
+And our data is ready to be served via SQL! We could go straight to the analysis, but first we want to show you how much we gained with all these changes.
 
 ## What we gained
 
-I had been wondering how many resources the original pipeline used, compared with the new ones. So I measured them. These are the contenders:
+We had been wondering how many resources the original pipeline used, compared with the new ones. So we measured them. These are the contenders:
 
-- The original pipeline, with mage-ai 0.9.75, Polars 0.19, and a DuckDB file at the end. I connected it to the new API, with as few changes as possible.
+- The original pipeline, with mage-ai 0.9.75, Polars 0.19, and a DuckDB file at the end. We connected it to the new API, with as few changes as possible.
 - The new pipeline in Python, with MageML 0.9.9, Polars 2.2, and Parquet files at the end.
 - The new pipeline in Rust.
 
-All of them loaded the same five years of sales, 10.7 million rows, three times each. The download is not included, because the speed of the internet changes every minute. A small server in my computer (an Apple M4 Pro with 14 cores and 24 GB of RAM) gave them the files.
+All of them loaded the same five years of sales, 10.7 million rows, three times each. The download is not included, because the speed of the internet changes every minute. A small server in our computer (an Apple M4 Pro with 14 cores and 24 GB of RAM) gave them the files.
 
 ```{r}
 #| label: benchmark_results
@@ -1953,11 +1953,11 @@ The new pipelines take ten times less time, and need 34 times less RAM in Python
 both_modes(memory_chart)
 ```
 
-The original pipeline asks for more RAM than my computer has. When that happens, macOS compresses a part of the memory and moves another part to the disk, and everything slows down.
+The original pipeline asks for more RAM than our computer has. When that happens, macOS compresses a part of the memory and moves another part to the disk, and everything slows down.
 
 ### Where the savings come from
 
-When I started, I thought that most of the improvement would come from the new platform and from the compiled blocks. To be sure, I measured the steps in between:
+When we started, we thought that most of the improvement would come from the new platform and from the compiled blocks. To be sure, we measured the steps in between:
 
 ```{r}
 #| label: benchmark_savings
@@ -1973,7 +1973,7 @@ both_modes(savings_chart)
 
 The same old blocks, on MageML and with the current Polars, went from 79 to 21 seconds and from 36 to 21 GB. That is a nice present for changing the platform, and it's still a lot of RAM. The big jump comes from the way in which the blocks give the data to each other. If they pass complete tables, the pipeline needs more than 20 GB, and it doesn't matter if the blocks are written in Rust. If they pass a plan, 1 GB is enough. In Python we get that with a `LazyFrame`, and in Rust with a `LazyFrame` and the compiled chain.
 
-I found something else on the way. When Polars copies data from one Parquet file to another, it reads up to 512 groups of rows ahead, to have them ready when it needs them. With all our years, those groups filled 3.6 GB of RAM. I tried other values:
+We found something else on the way. When Polars copies data from one Parquet file to another, it reads up to 512 groups of rows ahead, to have them ready when it needs them. With all our years, those groups filled 3.6 GB of RAM. We tried other values:
 
 ```{r}
 #| label: groups_that_polars_reads_ahead
@@ -1998,9 +1998,9 @@ This is what happens with all the data, 35.5 million rows:
 | Python | 21.8\ s | 1.4\ GB | 21.3\ GB |
 | Rust | 28.1\ s | 0.8\ GB | 16.4\ GB |
 
-Rust needs less RAM and writes less to the disk, and Python is faster. I expected Rust to win everywhere. The explanation is that Python does very little of the work here. Polars does the heavy part, and Polars is written in Rust, so both pipelines run compiled code. The Python package of Polars is also a few months newer than the Rust version that MageML uses, and it has some improvements that the other doesn't have yet. For example, when we look for `VODK` in 35.5 million rows, the new version checks the few different categories instead of all the rows.
+Rust needs less RAM and writes less to the disk, and Python is faster. We expected Rust to win everywhere. The explanation is that Python does very little of the work here. Polars does the heavy part, and Polars is written in Rust, so both pipelines run compiled code. The Python package of Polars is also a few months newer than the Rust version that MageML uses, and it has some improvements that the other doesn't have yet. For example, when we look for `VODK` in 35.5 million rows, the new version checks the few different categories instead of all the rows.
 
-My advice is to use the language that you and your team know. Python is enough when your transformations can be written with Polars. Rust is a great option when they can't, or when you have little RAM, and its compiler doesn't let you forget the errors that can happen.
+Our advice is to use the language that you and your team know. Python is enough when your transformations can be written with Polars. Rust is a great option when they can't, or when you have little RAM, and its compiler doesn't let you forget the errors that can happen.
 
 If you want to see all the results or repeat the experiments, everything is in the [`benchmarks`](https://github.com/jospablo777/mage_duckdb_pipeline/tree/main/benchmarks) folder of the repo.
 
@@ -2175,7 +2175,7 @@ All the information we need to get our bottle. But a table with `r nrow(mezcal_s
 
 We will begin by converting our retrieved information into a [simple features](https://r-spatial.github.io/sf/articles/sf1.html) object (`sf`). The `sf` library greatly simplifies geospatial analysis, especially when working with geometry data types. First, we transform the `store_location` column (which is string type) into a `POINT` geometry type using the `st_as_sfc` function. Here we have to specify the coordinate reference system (`crs = 4326`), so that the numbers mean a place on Earth.
 
-The page of the data set does not mention the coordinate reference system, but there is a good clue. The catalog of the hub publishes the query that builds each data set, and this one creates the points with `ST_GEOGPOINT`, a function of BigQuery whose coordinates [use WGS84](https://cloud.google.com/bigquery/docs/geospatial-data). That is EPSG:4326, the most widely used system for latitude and longitude coordinates[^15]. Please check Lovelace, Nowosad, and Muenchow (2025) to learn more about simple features and geospatial analysis. I was introduced to `sf` in the first edition and learned a lot; this [second one](https://r.geocompx.org/) is pure fire!
+The page of the data set does not mention the coordinate reference system, but there is a good clue. The catalog of the hub publishes the query that builds each data set, and this one creates the points with `ST_GEOGPOINT`, a function of BigQuery whose coordinates [use WGS84](https://cloud.google.com/bigquery/docs/geospatial-data). That is EPSG:4326, the most widely used system for latitude and longitude coordinates[^15]. Please check Lovelace, Nowosad, and Muenchow (2025) to learn more about simple features and geospatial analysis. We were introduced to `sf` in the first edition and learned a lot; this [second one](https://r.geocompx.org/) is pure fire!
 
 ```{r}
 #| label: mezcal_stores_location_sf
@@ -2554,10 +2554,10 @@ There are many tools for every task, so don't limit yourself to the ones we used
 - Count your rows. We compare the rows that the API announces with the ones we receive, and the ones we transform with the ones we store.
 - Stop the pipeline when something looks wrong. It is easier to fix a pipeline that failed than a report that was wrong for months.
 - Pass plans between your blocks, and the engine will read the data in small batches.
-- Measure before you optimize. Our biggest savings were not in the place where I was looking for them.
+- Measure before you optimize. Our biggest savings were not in the place where we were looking for them.
 - Compare your model with a simple baseline, and test it with data that it has never seen.
 
-Without more, I hope here you have learned a little and that you can apply some of these things in your tasks :)
+Without more, we hope here you have learned a little and that you can apply some of these things in your tasks :)
 
 ## About the polar bear in the header
 
@@ -2579,11 +2579,11 @@ It's the *Bonjour* Bear, you can read more about the bear in [Know Your Meme](ht
 
 The sales and the stores come from the Alcohol Operations Bureau of the Iowa Department of Revenue, and they are published in the [Iowa Data Hub](https://data.iowa.gov/) with the license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The searches of "data engineer" come from [Google Trends](https://trends.google.com/trends/).
 
-I drew the diagrams with code, and you can find it in the [repo](https://github.com/jospablo777/mage_duckdb_pipeline/tree/main/communication/diagrams). Their icons are from [Tabler Icons](https://tabler.io/icons) (MIT license) and [Simple Icons](https://simpleicons.org/) (CC0), and the fonts are [Work Sans](https://github.com/weiweihuanghuang/Work-Sans) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL Open Font License). The base map is from [OpenStreetMap](https://www.openstreetmap.org/copyright) and its contributors.
+We drew the diagrams with code, and you can find it in the [repo](https://github.com/jospablo777/mage_duckdb_pipeline/tree/main/communication/diagrams). Their icons are from [Tabler Icons](https://tabler.io/icons) (MIT license) and [Simple Icons](https://simpleicons.org/) (CC0), and the fonts are [Work Sans](https://github.com/weiweihuanghuang/Work-Sans) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL Open Font License). The base map is from [OpenStreetMap](https://www.openstreetmap.org/copyright) and its contributors.
 
 ## Citation
 
-No citation is required, but if you found this project helpful, I'd greatly appreciate a mention! 😄
+No citation is required, but if you found this project helpful, we'd greatly appreciate a mention! 😄
 
 ## Acknowledgements
 
@@ -2593,7 +2593,7 @@ To Little Mai, my home office manager and editor-in-chief of "Paws-On Data."
 
 ## Contact
 
-If you have a question or a suggestion, or if you found a mistake, you can [open an issue](https://github.com/jospablo777/mage_duckdb_pipeline/issues) in the repo. And if you just want to connect, you can find me here:
+If you have a question or a suggestion, or if you found a mistake, you can [open an issue](https://github.com/jospablo777/mage_duckdb_pipeline/issues) in the repo. And if you just want to connect, you can find us here:
 
 - LinkedIn: [José Pablo Barrantes](https://www.linkedin.com/in/jose-barrantes/)
 - BlueSky: [doggofan77.bsky.social](https://bsky.app/profile/doggofan77.bsky.social)
@@ -2601,17 +2601,17 @@ If you have a question or a suggestion, or if you found a mistake, you can [open
 [^1]: According to their web page :)
 [^2]: There is no budget for a "scientist," and at this point in history, there is no such thing as a "data engineer" in [Latin America]{style="text-decoration: line-through;"} Iowa.
 [^3]: Please pretend that the tools existed at the time. I certainly wished for tools like these, and I was in Latin America (Little Mai and I still are, and we're loving it 🪇🐑).
-[^4]: I spent a few days debugging this and initially signaled Mage as the culprit, but in the end, the SODA API was responsible.
+[^4]: We spent a few days debugging this and initially signaled Mage as the culprit, but in the end, the SODA API was responsible.
 [^5]: The process will get frozen at some point with no notifications or feedback.
 [^6]: Little Mai and I 🐑.
 [^7]: This occurs when the block returns a data frame, or a plan that produces one. In this concrete case, the block returns a dictionary, so MageML stores it in a JSON file.
 [^8]: We can also use `.df()` to get a pandas data frame.
 [^9]: In the first version of this project, the function that made the requests was inside the loader. We couldn't call it from another place, so we couldn't test it alone. Now it's outside.
-[^10]: Repeat after me: "We love open source."
+[^10]: Repeat after us: "We love open source."
 [^11]: We've found Manning a reliable editorial for technical books. Most of the time, their materials have high-quality content that is easy to digest. Highly recommended 👌.
 [^13]: In the first version, this block was a data exporter called `create_duckdb_table`. Now it doesn't store anything, so it's a transformer.
 [^14]: Free Bird's guitar solo starts playing in the background 🎸🎶🎶.
 [^15]: If you've had the pleasure to work with geospatial analysis before, you probably already know that CRSs are always awfully documented (i.e., not documentation at all). So, working with coordinates of less standard regions is a painful process full of guesses.
 [^16]: It is more to illustrate that our files can feed different systems. We already checked R, and we're continuing with Python. You can follow with Power BI or Tableau if you want :)
-[^17]: This is a bug in MageML 0.9.9. It's already on my list 😅
-[^18]: Also on my list 😅
+[^17]: This is a bug in MageML 0.9.9. It's already on our list 😅
+[^18]: Also on our list 😅

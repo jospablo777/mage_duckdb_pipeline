@@ -305,7 +305,7 @@ memory_chart <- function(ink) {
   ggplot(memory, aes(second, memory_mb / 1000)) +
     geom_hline(yintercept = 24, linetype = "dashed", color = ink$muted, linewidth = 0.5) +
     annotate(
-      "text", x = 0, y = 25.3, label = "The RAM of my computer: 24 GB",
+      "text", x = 0, y = 25.3, label = "The RAM of our computer: 24 GB",
       hjust = 0, color = ink$muted, family = text_font, size = 3.6
     ) +
     geom_line(aes(color = pipeline), linewidth = 0.9) +

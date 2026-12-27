@@ -8,7 +8,7 @@ This project shows how to build a data pipeline that runs on your own computer. 
 
 You will find the same pipeline twice, in Python and in Rust, so you can compare them block by block. The project is for data analysts, analytics engineers, and data engineers who want to learn how to ingest, transform, store, and analyze a large open data set.
 
-In this [in-depth tutorial](https://jospablo777.github.io/mage_duckdb_pipeline/data_pipeline_mage.html) I explain how to build it, step by step.
+In this [in-depth tutorial](https://jospablo777.github.io/mage_duckdb_pipeline/data_pipeline_mage.html) we explain how to build it, step by step.
 
 > [!NOTE]
 > This project was updated in December 2026, for two reasons:
@@ -53,7 +53,7 @@ Both pipelines have the same ten blocks, and each block has a single task:
 | `enforce_table_schema` | Gives the data the columns and the types of our table |
 | `export_polars_to_parquet` | Stores the sales in Parquet files, one per month |
 
-Some names still talk about Socrata. I kept them so you can compare each block with its original version.
+Some names still talk about Socrata. We kept them so you can compare each block with its original version.
 
 ## Get started
 
@@ -86,7 +86,7 @@ This command gets the complete data set, all the way to the monthly files. It te
   <img src="communication/img/diagrams/terminal-light.svg" alt="The terminal during the first load. Four years have landed and three more are downloading, each with its progress bar. Another bar adds up all the years: 34%, 12 of 35.5 million rows, 7 minutes left.">
 </picture>
 
-The first load downloads 7 GB. With my connection of 90 Mbps it takes 12 minutes, and more than 11 of them are the download. If something interrupts the run, use the same command again. It continues from the years that landed in `data/raw`. When there is nothing new, the pipeline finishes in a few seconds.
+The first load downloads 7 GB. With our connection of 90 Mbps it takes 12 minutes, and more than 11 of them are the download. If something interrupts the run, use the same command again. It continues from the years that landed in `data/raw`. When there is nothing new, the pipeline finishes in a few seconds.
 
 If you want to stop it yourself, press `Ctrl+\`. MageML 0.9.9 ignores `Ctrl+C` until the current block ends.
 
@@ -152,7 +152,7 @@ MageML opens in your browser, in <http://localhost:6789>. The first time, sign i
 
 ## What we gained with the update
 
-I measured the original pipeline and the new ones with the same five years of sales, 10.7 million rows. The original one needed 36 GB of RAM. The new ones need around 1 GB, and they are ten times faster:
+We measured the original pipeline and the new ones with the same five years of sales, 10.7 million rows. The original one needed 36 GB of RAM. The new ones need around 1 GB, and they are ten times faster:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/data_pipeline_mage_files/figure-html/benchmark_results-2.png">

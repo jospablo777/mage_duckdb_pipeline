@@ -21,7 +21,7 @@ const RAW_DIR: &str = "data/raw";
 const CHUNK_SIZE: usize = 1024 * 1024;
 
 /// Our computer spends the download waiting, so we can wait for three years at once. How much time
-/// you gain depends on your internet connection. Mine has around 90 Mbps, and one download is
+/// you gain depends on your internet connection. Ours has around 90 Mbps, and one download is
 /// enough to fill them. If yours is faster, you will notice the difference.
 const DOWNLOADS_AT_A_TIME: usize = 3;
 
