@@ -1,4 +1,4 @@
-# How much did we gain?
+# What we gained
 
 This folder has the benchmark of the [tutorial](https://jospablo777.github.io/mage_duckdb_pipeline/data_pipeline_mage.html). We compare the original pipeline of this project (mage-ai 0.9.75, Polars 0.19 and a DuckDB file) with the new ones (MageML 0.9.9 and a Parquet file per month), in Python and in Rust.
 
@@ -65,3 +65,6 @@ When you finish, delete `benchmarks/work`.
 | `results/runs.csv` | A row for each run |
 | `results/memory.csv` | The RAM every 50 ms, for the run with the median time |
 | `results/messages.csv` | What that run printed, and when |
+| `results/first_load.csv` | When each year started, finished its download and landed, in seconds, in a first load with the real API |
+| `results/read_ahead.csv` | What `read_ahead.py` measured |
+| `results/layouts.csv` | What `layouts.py` measured |
