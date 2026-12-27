@@ -1,0 +1,86 @@
+/*-- scss:defaults --*/
+$font-size-root: 17px;
+$h2-font-size: 1.75rem;
+$h3-font-size: 1.35rem;
+$border-radius: 8px;
+
+/*-- scss:rules --*/
+
+/* Titles */
+h1, h2, h3, h4 { font-weight: 650; letter-spacing: -0.01em; }
+h2 { margin-top: 3rem; }
+h3 { margin-top: 2.2rem; }
+
+/* Images. A diagram keeps a width in which you can read it, so on a phone you scroll it sideways. */
+img[loading] { max-width: 100%; height: auto; }
+.quarto-figure img, p > img { border-radius: 8px; }
+img.diagram { border-radius: 0; width: 100%; height: auto; }
+img.screen { border: 1px solid $border-color; }
+.quarto-figure:has(img.diagram) figure > :is(p, div), .cell-output-display figure > p { overflow-x: auto; }
+@media (max-width: 767px) {
+  img.diagram { width: 680px; max-width: none; }
+  .cell-output-display figure img { width: 560px; max-width: none; }
+  main table.table { display: block; overflow-x: auto; }
+  main table.table code { overflow-wrap: anywhere; }
+  main table.table a { white-space: nowrap; }
+
+  /* The right side of a wide image fades out, until you reach its end */
+  @supports (animation-timeline: scroll()) {
+    .quarto-figure:has(img.diagram) figure > :is(p, div), .cell-output-display figure > p {
+      mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+      animation: to-the-end linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+@property --fade { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes to-the-end { from { --fade: 72px; } to { --fade: 0px; } }
+figcaption, .figure-caption { font-size: 0.9rem; }
+
+/* Some room between the tables or the widgets and the text that follows */
+main table.table, main .html-widget { margin-bottom: 1.6rem; }
+
+/* Tabs with the same block in Python and in Rust */
+.panel-tabset { margin-bottom: 1.6rem; }
+.panel-tabset > .nav-tabs { border-bottom: 0; }
+.panel-tabset > .nav-tabs .nav-link { font-size: 0.9rem; font-weight: 600; padding: 0.3rem 1rem; }
+.panel-tabset > .tab-content { border-radius: 0 8px 8px 8px; padding: 0.9rem 1rem 0.2rem; }
+
+/* Code: the longest lines of our blocks have 100 characters */
+div.sourceCode { border-radius: 8px; }
+pre, pre.sourceCode { font-size: 0.76rem; line-height: 1.6; }
+.code-annotation-anchor { transform: scale(0.88); margin: 0 !important; }
+pre:not(.sourceCode) { background-color: $code-block-bg; color: $body-color; border-radius: 8px; padding: 0.4rem 0.65rem; }
+pre:not(.sourceCode) code { color: inherit; }
+.cell-output pre:not(.sourceCode) { background-color: transparent; border: 1px solid $border-color; }
+.code-annotation-container-grid, dl.code-annotation-container-grid { font-size: 0.92rem; }
+
+/* The request to the API, with a color for each of its parts */
+.request { font-family: $font-family-monospace; font-size: 0.86rem; background-color: $code-block-bg; border-radius: 8px; padding: 0.9rem 1rem; margin-bottom: 1rem; overflow-x: auto; white-space: nowrap; }
+.request p { margin: 0; }
+.request-api, .request-id, .request-part { font-weight: 600; }
+.request-api { color: #007A94; }
+.request-id { color: #4169E1; }
+.request-part { color: #B35500; }
+
+/* The interactive charts take the color of the text of the page, and the map loses some color */
+.js-plotly-plot .plotly text { fill: currentColor !important; }
+.js-plotly-plot .main-svg { background: transparent !important; }
+.js-plotly-plot .bglayer .bg, .js-plotly-plot .infolayer .legend .bg { fill-opacity: 0 !important; }
+.js-plotly-plot .hoverlayer .spikeline { stroke: currentColor !important; }
+.js-plotly-plot .hoverlayer .spikeline:not([stroke-dasharray]) { stroke: none !important; }
+.leaflet-tile-pane { filter: grayscale(0.85) contrast(0.92) brightness(1.04); }
+
+body.quarto-dark {
+  .request-api { color: #4CC3DE; }
+  .request-id { color: #8FA8F5; }
+  .request-part { color: #FFB059; }
+  .js-plotly-plot .gridlayer path { stroke: #2B3B4B !important; }
+  .js-plotly-plot .zerolinelayer path { stroke: #4A5F73 !important; }
+  .js-plotly-plot .hoverlayer text { fill: #17212C !important; }
+  .js-plotly-plot .modebar-group { background: transparent !important; }
+  .leaflet-tile-pane { filter: grayscale(1) invert(1) brightness(0.95) contrast(0.82); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-control, .leaflet-bar a { background: #22303E; color: #DCE3EA; }
+  .leaflet-control-attribution a { color: #4CC3DE; }
+  .gt_table, .gt_table * { background-color: transparent !important; color: #DCE3EA !important; border-color: #34465A !important; }
+}

@@ -1,0 +1,1 @@
+Sitemap: https://jospablo777.github.io/mage_duckdb_pipeline/sitemap.xml

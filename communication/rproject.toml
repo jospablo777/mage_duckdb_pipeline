@@ -1,0 +1,25 @@
+[project]
+name = "communication"
+r_version = "4.6"
+
+# CRAN as it was on this date, so everybody installs the same versions
+repositories = [
+    { alias = "CRAN", url = "https://packagemanager.posit.co/cran/2026-12-22" },
+]
+
+dependencies = [
+    "DBI",
+    "dplyr",
+    "duckdb",
+    "ggplot2",
+    "gt",
+    "knitr",
+    "leaflet",
+    "lubridate",
+    "plotly",
+    "ragg",
+    "readr",
+    "reticulate",
+    "rmarkdown",
+    "sf",
+]
