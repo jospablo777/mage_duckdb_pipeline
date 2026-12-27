@@ -1,8 +1,9 @@
 ---
 title: "Building a data pipeline with MageML, Polars, and DuckDB"
 author:
-  name: "José P. Barrantes"
-  url: "https://www.linkedin.com/in/jose-barrantes/"
+  - name: "José P. Barrantes"
+    url: "https://www.linkedin.com/in/jose-barrantes/"
+  - name: "Little Mai"
 description: "GitHub repo: [mage_duckdb_pipeline](https://github.com/jospablo777/mage_duckdb_pipeline)"
 date: "`r Sys.Date()`"
 published-title: "Last updated"
