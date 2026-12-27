@@ -1,4 +1,3 @@
-import io
 import polars as pl
 import requests
 if 'custom' not in globals():
@@ -6,44 +5,41 @@ if 'custom' not in globals():
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
-
-SOCROTA_TO_POLARS = {
-    "text": pl.Utf8,
-    "number": pl.Float64,  # Use Float64 to handle both integers and floats
-    "calendar_date": pl.Datetime("us"),
-    "floating_timestamp": pl.Datetime("us"),  # Microsecond precision
+# Map API data types to Polars types
+HUB_TO_POLARS = {
+    "STRING": pl.String,
+    "INTEGER": pl.Int64,
+    "FLOAT": pl.Float64,
+    "DATE": pl.Date,
 }
 
 
-# Metadata url
-domain = "data.iowa.gov" # Iowa Gov
-dataset_id = "m3tr-qhgy" # Liquor data set
-data_url = f"https://{domain}/api/views/{dataset_id}"
-
-# Loads the schema of the
+# Loads the schema (i.e., types) of our data set
 @custom
 def load_data_schema_from_api(*args, **kwargs):
     """
-    Template for loading data from API
+    Loads the schema of the data set from the Iowa Data Hub API.
+
+    This is the custom block version of data_loaders/get_schema_from_metadata.py, which is the one
+    our pipeline uses. Both types of block can do the same work.
+
+    Returns:
+        schema (dict): the name of each column (str) and its Polars data type.
     """
-    url = data_url
-    response = requests.get(url)
+    # DOMAIN and DATASET_ID are pipeline variables
+    url = 'https://{DOMAIN}/api/v1/datasets/{DATASET_ID}/columns.json'.format(**kwargs)
+    response = requests.get(url, timeout=60)
+    response.raise_for_status()
 
-    metadata = response.json()
-    columns = metadata.get("columns", [])
-    schema = {
-        col["fieldName"]: SOCROTA_TO_POLARS.get(col["dataTypeName"], pl.Utf8)
-        for col in columns
-        }
+    return {
+        column["name"]: HUB_TO_POLARS.get(column["type"], pl.String)
+        for column in response.json()
+    }
 
-
-    return schema
 
 @test
-def test_output(output, *args) -> None:
+def test_schema_is_not_empty(schema, *args) -> None:
     """
-    Template code for testing the output of the block.
+    A data set has at least one column.
     """
-    assert output is not None, "The output is undefined"
-    assert isinstance(output, dict), "The output is not a dictionary"
-    assert len(output) > 0, "The dictionary is empty"
+    assert len(schema) > 0, "The API returned no columns"

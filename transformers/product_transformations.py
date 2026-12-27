@@ -4,82 +4,120 @@ if 'transformer' not in globals():
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
+# Bottles of this price or more, in US dollars, are premium
+PREMIUM_PRICE = 30
+
 
 @transformer
 def transform(data, *args, **kwargs):
     """
-    Ingest data from the upstring parent block and creates new product related variables. 
+    Ingests data from the upstream parent block and creates new product related variables.
 
-    New variables: 
-        liquor_type (Utf8): classifies the type of the liquor in a category (Whisky, Tequila, ...).
-        is_premium (Boolean): if the bottle cost 30 USD or more, we considere it premium.
-        bottle_size (Utf8): category by bottle size (small, medium, and large).
+    New variables:
+        liquor_type (String): classifies the liquor in a category (Whisky, Tequila, ...).
+        bottle_price (Float64): dollars per bottle.
+        bottle_size (String): category by bottle size (small, medium, and large).
+        is_premium (Boolean): if the bottle costs 30 USD or more, we consider it premium.
 
     Args:
-        data (pl.DataFrame): The output from the upstream parent block
+        data (pl.LazyFrame): the output from the upstream parent block.
 
     Returns:
-        data (pl.DataFrame): a data frame with new variables added.
+        pl.LazyFrame: the same rows, with the new variables added.
     """
+    category = pl.col("category_name").str
+
     data = data.with_columns(
-        # Categorize liquors
-        pl.when(pl.col("category_name").str.contains("VODK")).then("Vodka")
-        .when(pl.col("category_name").str.contains("WHISK")).then("Whisky")
-        .when(pl.col("category_name").str.contains("RUM")).then("Rum")
-        .when(pl.col("category_name").str.contains("SCHN")).then("Schnapps")
-        .when(pl.col("category_name").str.contains("TEQ")).then("Tequila")
-        .when(
-            pl.col("category_name").str.contains("BRANDIE")
-            | pl.col("category_name").str.contains("BRANDY")
-            ).then("Brandy")
-        .when(pl.col("category_name").str.contains("GIN")).then("Gin")
-        .when(pl.col("category_name").str.contains("MEZC")).then("Mezcal")
-        .when(
-            pl.col("category_name").str.contains("CREM")
-            | pl.col("category_name").str.contains("CREAM")
-            ).then("Cream")
-        .otherwise("Other")
+        # Categorize liquors. The first pattern that matches wins, and \b marks the start of a
+        # word: without it, BUTTERSCOTCH SCHNAPPS would be a scotch.
+        pl.when(category.contains("VODK")).then(pl.lit("Vodka"))
+        .when(category.contains(r"WHISK|\bSCOTCH|BOURBON")).then(pl.lit("Whisky"))
+        .when(category.contains("RUM")).then(pl.lit("Rum"))
+        .when(category.contains("SCHN")).then(pl.lit("Schnapps"))
+        .when(category.contains("TEQ")).then(pl.lit("Tequila"))
+        .when(category.contains("BRANDY|BRANDIE")).then(pl.lit("Brandy"))
+        .when(category.contains("GIN")).then(pl.lit("Gin"))
+        .when(category.contains("MEZC")).then(pl.lit("Mezcal"))
+        .when(category.contains("CREAM")).then(pl.lit("Cream"))
+        .otherwise(pl.lit("Other"))
         .alias("liquor_type"),
-        # Is premium
-        (pl.col("state_bottle_retail") >= 30).alias("is_premium"),
+        # Price of a bottle. The API publishes the retail price only since July 2025, so we
+        # compute our own and use the same definition for every year.
+        pl.when(pl.col("sales_bottles") != 0)
+        .then(pl.col("sales_dollars") / pl.col("sales_bottles"))
+        .round(2)
+        .alias("bottle_price"),
         # Bottle size category
-        pl.when(pl.col("bottle_volume_ml") < 500).then("small")
-        .when((pl.col("bottle_volume_ml") >= 500) & (pl.col("bottle_volume_ml") < 1000)).then("medium")
-        .otherwise("large")
-        .alias("bottle_size")
-        )
+        pl.when(pl.col("bottle_volume_ml") < 500).then(pl.lit("small"))
+        .when(pl.col("bottle_volume_ml") < 1000).then(pl.lit("medium"))
+        .otherwise(pl.lit("large"))
+        .alias("bottle_size"),
+    ).with_columns(
+        (pl.col("bottle_price") >= PREMIUM_PRICE).alias("is_premium"),
+    )
 
     print("Product-related new variables, generated.")
     return data
 
 
 @test
-def test_output(output, *args) -> None:
-    """
-    Test the output exists.
-    """
-    assert output is not None, 'The output is undefined'
-
-@test
 def test_liquor_type_col(output, *args) -> None:
     """
-    Test the new liquor_type column.
+    The new liquor_type column is text.
     """
-    assert output.get_column("liquor_type") is not None, 'The column liquor_type is undefined'
-    assert output.get_column("liquor_type").dtype is pl.Utf8, "The new variable type doesn't match"
+    dtype = output.collect_schema()["liquor_type"]
+    assert dtype == pl.String, f"liquor_type should be String, got {dtype}"
+
 
 @test
-def test_is_premium_col(output, *args) -> None:
+def test_bottle_price_col(output, *args) -> None:
     """
-    Test the new is_premium column.
+    The new bottle_price column is a decimal number.
     """
-    assert output.get_column("is_premium") is not None, 'The column is_premium is undefined'
-    assert output.get_column("is_premium").dtype is pl.Boolean, "The new variable type doesn't match"
+    dtype = output.collect_schema()["bottle_price"]
+    assert dtype == pl.Float64, f"bottle_price should be Float64, got {dtype}"
+
 
 @test
 def test_bottle_size_col(output, *args) -> None:
     """
-    Test the new bottle_size column.
+    The new bottle_size column is text.
     """
-    assert output.get_column("bottle_size") is not None, 'The column bottle_size is undefined'
-    assert output.get_column("bottle_size").dtype is pl.Utf8, "The new variable type doesn't match"
+    dtype = output.collect_schema()["bottle_size"]
+    assert dtype == pl.String, f"bottle_size should be String, got {dtype}"
+
+
+@test
+def test_is_premium_col(output, *args) -> None:
+    """
+    The new is_premium column is true or false.
+    """
+    dtype = output.collect_schema()["is_premium"]
+    assert dtype == pl.Boolean, f"is_premium should be Boolean, got {dtype}"
+
+
+@test
+def test_butterscotch_is_not_scotch(output, *args) -> None:
+    """
+    BUTTERSCOTCH SCHNAPPS has the word SCOTCH in it, and it isn't a whisky.
+    """
+    wrong = (
+        output
+        .filter(
+            pl.col("category_name").str.contains("BUTTERSCOTCH"),
+            pl.col("liquor_type") != "Schnapps",
+        )
+        .select(pl.len())
+        .collect()
+        .item()
+    )
+    assert wrong == 0, f"{wrong:,} rows of butterscotch schnapps are in another liquor type"
+
+
+@test
+def test_bottle_price_not_negative(output, *args) -> None:
+    """
+    Returns have negative dollars and negative bottles, so their price is still positive.
+    """
+    lowest = output.select(pl.col("bottle_price").min()).collect().item()
+    assert lowest is None or lowest >= 0, f"The lowest bottle price is {lowest}"

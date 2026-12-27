@@ -4,31 +4,34 @@ if 'transformer' not in globals():
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
+SATURDAY = 6
+
 
 @transformer
 def transform_time(data, *args, **kwargs):
     """
-    Ingest data from the upstring parent block and creates new volume related variables. 
+    Ingests data from the upstream parent block and creates new time related variables.
 
-    New variables: 
-        week_day (UInt32): week day (Monday = 1 and Sunday = 7).
+    New variables:
+        week_day (Int8): week day (Monday = 1 and Sunday = 7).
         is_weekend (Boolean): true when the day of the week is Saturday or Sunday.
-        quarter (UInt32): quarter of the year (Q1 = 1, Q2 = 2, ...).
+        quarter (Int8): quarter of the year (Q1 = 1, Q2 = 2, ...).
 
     Args:
-        data (pl.DataFrame): The output from the upstream parent block
+        data (pl.LazyFrame): the output from the upstream parent block.
 
     Returns:
-        data (pl.DataFrame): a data frame with new variables added.
+        pl.LazyFrame: the same rows, with the new variables added.
     """
+    week_day = pl.col("ordered_on").dt.weekday()
+
     data = data.with_columns(
         # Day of the week
-        pl.col("date").dt.weekday().alias("week_day")
-    ).with_columns(
+        week_day.alias("week_day"),
         # Is it a weekend?
-        pl.col("week_day").is_in([6, 7]).alias("is_weekend"),
+        (week_day >= SATURDAY).alias("is_weekend"),
         # Year quarter
-        pl.col("date").dt.quarter().alias("quarter")
+        pl.col("ordered_on").dt.quarter().alias("quarter"),
     )
 
     print("Time-based features, computed.")
@@ -36,32 +39,27 @@ def transform_time(data, *args, **kwargs):
 
 
 @test
-def test_output(output, *args) -> None:
+def test_is_weekend_col(output, *args) -> None:
     """
-    Test the output exists.
+    The new is_weekend column is true or false.
     """
-    assert output is not None, 'The output is undefined'
+    dtype = output.collect_schema()["is_weekend"]
+    assert dtype == pl.Boolean, f"is_weekend should be Boolean, got {dtype}"
+
 
 @test
-def test_week_day_output(output, *args) -> None:
+def test_week_day_range(output, *args) -> None:
     """
-    Test the new week_day column.
+    The days of the week go from 1 to 7.
     """
-    assert output.get_column("week_day") is not None, 'The column week_day is undefined'
-    assert output.get_column("week_day").dtype is pl.UInt32, "The new variable type doesn't match"
+    wrong = output.select((~pl.col("week_day").is_between(1, 7)).sum()).collect().item()
+    assert wrong == 0, f"{wrong:,} rows have a week_day outside 1 to 7"
+
 
 @test
-def test_is_weekend_output(output, *args) -> None:
+def test_quarter_range(output, *args) -> None:
     """
-    Test the new is_weekend column.
+    A year has four quarters.
     """
-    assert output.get_column("is_weekend") is not None, 'The column is_weekend is undefined'
-    assert output.get_column("is_weekend").dtype is pl.Boolean, "The new variable type doesn't match"
-
-@test
-def test_quarter_output(output, *args) -> None:
-    """
-    Test the new quarter column.
-    """
-    assert output.get_column("quarter") is not None, 'The column quarter is undefined'
-    assert output.get_column("quarter").dtype is pl.UInt32, "The new variable type doesn't match"
+    wrong = output.select((~pl.col("quarter").is_between(1, 4)).sum()).collect().item()
+    assert wrong == 0, f"{wrong:,} rows have a quarter outside 1 to 4"

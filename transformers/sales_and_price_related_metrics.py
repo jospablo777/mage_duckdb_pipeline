@@ -4,88 +4,83 @@ if 'transformer' not in globals():
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
+ML_PER_LITER = 1000
+ML_PER_GALLON = 3785.411784
+
 
 @transformer
 def transform_price_and_sales(data, *args, **kwargs):
     """
-    Ingest data from the upstring parent block and creates new 'price and sales' related variables. 
+    Ingests data from the upstream parent block and creates new 'price and sales' related variables.
 
-    New variables: 
+    The first two need the price the state pays and the price it charges, and the API publishes
+    them only for sales since July 2025. They are null before that date.
+
+    New variables:
         gov_profit_margin (Float64): captures the per-bottle profitability for the government.
-        gov_retail_markup_percentage (Float64): similar to per-bottle profitability but at a percentage level.
-        price_per_liter (Float64): value in dollars per Liter of the product in the given presentation.
-        price_per_gallon (Float64): value in dollars per gallon of the product in the given presentation.
+        gov_retail_markup_percentage (Float64): the same profitability as a percentage of the cost.
+        price_per_liter (Float64): price in dollars per liter of the product in the given presentation.
+        price_per_gallon (Float64): price in dollars per gallon of the product in the given presentation.
 
     Args:
-        data (pl.DataFrame): The output from the upstream parent block
+        data (pl.LazyFrame): the output from the upstream parent block.
 
     Returns:
-        data (pl.DataFrame): a data frame with new variables added.
+        pl.LazyFrame: the same rows, with the new variables added.
     """
+    cost = pl.col("state_bottle_cost")
+    margin = pl.col("state_bottle_retail") - cost
+    price = pl.col("bottle_price")
+    volume = pl.col("bottle_volume_ml")
+
+    # A few products have a volume or a cost of zero. Dividing by them gives infinity, and one
+    # infinite value is enough to ruin an average, so those rows get a null.
     data = data.with_columns(
         # Government profit margin
-        (
-            pl.col("state_bottle_retail") - pl.col("state_bottle_cost")
-        ).alias("gov_profit_margin"),
+        margin.alias("gov_profit_margin"),
         # Retail markup (Gov)
-        (
-            (pl.col("state_bottle_retail") - pl.col("state_bottle_cost"))
-            / pl.col("state_bottle_cost")
-            * 100
-        ).alias("gov_retail_markup_percentage"),
-        # Price per Liter
-        (
-            pl.col("state_bottle_retail") / 
-            (pl.col("bottle_volume_ml") /
-            1000) # mL in a Liter
-        ).alias("price_per_liter"),
+        pl.when(cost > 0).then(margin / cost * 100).alias("gov_retail_markup_percentage"),
+        # Price per liter
+        pl.when(volume > 0).then(price / (volume / ML_PER_LITER)).alias("price_per_liter"),
         # Price per gallon
-        (
-            pl.col("state_bottle_retail") / 
-            (pl.col("bottle_volume_ml") /
-            3785.411784) # mL in a gallon
-        ).alias("price_per_gallon")
-
+        pl.when(volume > 0).then(price / (volume / ML_PER_GALLON)).alias("price_per_gallon"),
     )
 
     print("Sales and price related metrics, computed.")
     return data
 
-@test
-def test_output(output, *args) -> None:
-    """
-    Test the output exists.
-    """
-    assert output is not None, 'The output is undefined'
 
 @test
 def test_gov_profit_margin_col(output, *args) -> None:
     """
-    Test the new gov_profit_margin column.
+    The new gov_profit_margin column is a decimal number.
     """
-    assert output.get_column("gov_profit_margin") is not None, 'The column gov_profit_margin is undefined'
-    assert output.get_column("gov_profit_margin").dtype is pl.Float64, "The new variable type doesn't match"
+    dtype = output.collect_schema()["gov_profit_margin"]
+    assert dtype == pl.Float64, f"gov_profit_margin should be Float64, got {dtype}"
 
-@test
-def test_gov_retail_markup_col(output, *args) -> None:
-    """
-    Test the new retail_markup_percentage column.
-    """
-    assert output.get_column("gov_retail_markup_percentage") is not None, 'The column gov_retail_markup_percentage is undefined'
-    assert output.get_column("gov_retail_markup_percentage").dtype is pl.Float64, "The new variable type doesn't match"
-
-@test
-def test_price_per_liter_col(output, *args) -> None:
-    """
-    Test the new price_per_liter column.
-    """
-    assert output.get_column("price_per_liter") is not None, 'The column price_per_liter is undefined'
-    assert output.get_column("price_per_liter").dtype is pl.Float64, "The new variable type doesn't match"
 
 @test
 def test_price_per_gallon_col(output, *args) -> None:
     """
-    Test the new price_per_gallon column.
+    The new price_per_gallon column is a decimal number.
     """
-    assert output.get_column("price_per_gallon") is not None, 'The column price_per_gallon is undefined'
-    assert output.get_column("price_per_gallon").dtype is pl.Float64, "The new variable type doesn't match"
+    dtype = output.collect_schema()["price_per_gallon"]
+    assert dtype == pl.Float64, f"price_per_gallon should be Float64, got {dtype}"
+
+
+@test
+def test_markup_is_finite(output, *args) -> None:
+    """
+    No row divides by a cost of zero.
+    """
+    infinite = output.select(pl.col("gov_retail_markup_percentage").is_infinite().sum()).collect().item()
+    assert infinite == 0, f"{infinite:,} rows have an infinite markup"
+
+
+@test
+def test_price_per_liter_is_finite(output, *args) -> None:
+    """
+    No row divides by a volume of zero.
+    """
+    infinite = output.select(pl.col("price_per_liter").is_infinite().sum()).collect().item()
+    assert infinite == 0, f"{infinite:,} rows have an infinite price per liter"

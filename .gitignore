@@ -234,7 +234,19 @@ DO_NOT_COMMIT
 .gitkeep
 
 # -------------------------
+# Data that the pipelines download and generate
+data/raw/
+data/iowa_liquor_sales*/
+
+# -------------------------
+# Rust blocks: MageML generates this folder
+rust/.mage/
+
+# -------------------------
 # DuckDB databases
 *.duckdb
 *.duckdb.wal
 .positai
+
+
+do_not_commit/

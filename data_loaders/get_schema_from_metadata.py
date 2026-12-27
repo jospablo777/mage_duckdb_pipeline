@@ -1,4 +1,3 @@
-import io
 import polars as pl
 import requests
 if 'data_loader' not in globals():
@@ -6,12 +5,19 @@ if 'data_loader' not in globals():
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
-# Map API data types to polars types
-SODA_TO_POLARS = {
-    "text": pl.Utf8,
-    "number": pl.Float64,  # Use Float64 to handle both integers and floats
-    "calendar_date": pl.Datetime("us"),
-    "floating_timestamp": pl.Datetime("us"),  # Microsecond precision
+# Map API data types to Polars types
+HUB_TO_POLARS = {
+    "STRING": pl.String,
+    "INTEGER": pl.Int64,
+    "FLOAT": pl.Float64,
+    "DATE": pl.Date,
+}
+
+# Columns our transformers need. If Iowa renames one, we want to know before downloading
+# gigabytes of data.
+REQUIRED_COLUMNS = {
+    "invoice_id", "ordered_on", "category_name", "bottle_volume_ml", "state_bottle_cost",
+    "state_bottle_retail", "sales_bottles", "sales_dollars", "sales_liters",
 }
 
 
@@ -19,41 +25,37 @@ SODA_TO_POLARS = {
 @data_loader
 def load_data_schema_from_api(*args, **kwargs):
     """
-    Load the schema of a dataset from the Socrata API.
+    Loads the schema of the data set from the Iowa Data Hub API.
 
-    This function retrieves the schema of a specified dataset by making a request
-    to the Socrata API's metadata endpoint. It processes the metadata to create 
-    a dictionary mapping column names to their corresponding Polars-compatible data types.
-    Columns that start with the pattern ":@computed_" are excluded from the schema.
+    Types we don't know are read as text, which never fails.
 
     Returns:
-        schema (dict): a dictionary where keys are column names (str) and values are 
-                       Polars data types (e.g., pl.Utf8, pl.Float64, pl.Datetime).
-
-    Notes:
-        - The `SODA_TO_POLARS` dictionary maps Socrata types to Polars-compatible types.
-        - Columns with names starting with ":@computed_" are excluded to filter out 
-          metadata or non-data columns.
+        schema (dict): the name of each column (str) and its Polars data type, in the order
+                       in which the columns appear in the files.
     """
-    url = 'https://{DOMAIN}/api/views/{DATASET_ID}'.format(**kwargs) # Data URL, DOMAIN and DATASET_ID are global variables in kwargs
-    response = requests.get(url)
+    # DOMAIN and DATASET_ID are pipeline variables
+    url = 'https://{DOMAIN}/api/v1/datasets/{DATASET_ID}/columns.json'.format(**kwargs)
+    response = requests.get(url, timeout=60)
+    response.raise_for_status()
 
-    metadata = response.json()
-    columns = metadata.get("columns", [])
-    schema = {
-        col["fieldName"]: SODA_TO_POLARS.get(col["dataTypeName"], pl.Utf8)
-        for col in columns
-        if not col["fieldName"].startswith(":@computed_") # Filters out columns that are not ins the data
-        }
-    
-    return schema
+    return {
+        column["name"]: HUB_TO_POLARS.get(column["type"], pl.String)
+        for column in response.json()
+    }
 
 
 @test
-def test_output(dictionary, *args) -> None:
+def test_schema_is_a_dictionary(schema, *args) -> None:
     """
-    Validate the output of the get_schema block.
+    The next block reads the columns by name, so it needs a dictionary.
     """
-    assert dictionary is not None, "The output is undefined"
-    assert isinstance(dictionary, dict), "The output is not a dictionary"
-    assert len(dictionary) > 0, "The dictionary is empty"
+    assert isinstance(schema, dict), f"Expected a dictionary, got {type(schema).__name__}"
+
+
+@test
+def test_required_columns(schema, *args) -> None:
+    """
+    The API still publishes the columns our transformers use.
+    """
+    missing = REQUIRED_COLUMNS - set(schema)
+    assert not missing, f"The API no longer publishes these columns: {sorted(missing)}"

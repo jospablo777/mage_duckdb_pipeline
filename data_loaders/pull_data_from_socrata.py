@@ -1,117 +1,162 @@
-import io
 import polars as pl
 import requests
-from math import ceil
 from concurrent.futures import ThreadPoolExecutor, as_completed # Concurrency
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Lock
 from tqdm import tqdm # Progress bar
+from zipfile import ZipFile
 if 'data_loader' not in globals():
     from mage_ai.data_preparation.decorators import data_loader
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
+# Where the raw data lands: one Parquet file per year, as the API publishes it. A run that fails
+# halfway keeps the years it already landed.
+RAW_DIR = Path("data/raw")
+
+# Bytes we hold in memory at a time while downloading
+CHUNK_SIZE = 1024 * 1024
+
+# Polars uses every core to convert one year. Converting three at once takes the same time and
+# almost twice the memory, so the threads take turns.
+CONVERSION_TURN = Lock()
+
+
+def count_rows(path):
+    """
+    Counts the rows of a Parquet file. Polars finds the number in the metadata of the file.
+    """
+    return pl.scan_parquet(path).select(pl.len()).collect().item()
+
+
+def download(url, path):
+    """
+    Downloads a file in small chunks, so its size doesn't matter to our memory.
+    """
+    with requests.get(url, stream=True, timeout=(10, 120)) as response:
+        response.raise_for_status()
+        with path.open("wb") as file:
+            for chunk in response.iter_content(CHUNK_SIZE):
+                file.write(chunk)
+
+
+def fetch_year(url, year, rows, schema):
+    """
+    Downloads the sales of one year and lands them as a Parquet file.
+
+    Args:
+        url (str): where to download the year from.
+        year (int): the year, for the name of the file.
+        rows (int): the number of rows the API announces for the year.
+        schema (dict): the name of each column and its Polars data type.
+
+    Returns:
+        landed (Path): the path of the Parquet file.
+    """
+    landed = RAW_DIR / f"iowa_liquor_sales_{year}.parquet"
+    if landed.exists() and count_rows(landed) == rows:
+        return landed
+
+    # Everything happens in a temporary folder until the year is complete
+    with TemporaryDirectory(dir=RAW_DIR) as tmp:
+        archive = Path(tmp) / "rows.zip"
+        download(url, archive)
+
+        with CONVERSION_TURN:
+            # The archive holds the year split into several CSV files
+            with ZipFile(archive) as zip_file:
+                zip_file.extractall(tmp)
+            archive.unlink()
+
+            parquet = Path(tmp) / "rows.parquet"
+            pl.scan_csv(f"{tmp}/*.csv", schema=schema).sink_parquet(parquet)
+
+        # A download that was cut short has fewer rows
+        fetched = count_rows(parquet)
+        if fetched != rows:
+            raise ValueError(f"The API announces {rows:,} rows for {year}, but we got {fetched:,}")
+
+        parquet.replace(landed)
+
+    return landed
 
 
 @data_loader
-def load_data_from_api(schema, 
-                       records_per_year, 
-                       last_year_in_local_db, 
+def load_data_from_api(schema,
+                       records_per_year,
+                       local_records,
                        *args, **kwargs):
     """
-    Pulls the data from the SODA data set endpoint and reads it into a Polars data frame concurrently.
-    
-    Returns:
-        polars.DataFrame: a data frame with the content pulled from the Socrata API.    
-    
-    Args: 
-        schema (dict): a dictionary that specifies the type (values) of the columns (keys).
-        last_year_in_local_db (int): year of the newest record in our local DB. Used to decide if the database must be updated.
-        records_per_year (pl.DataFrame): number of records available for each year in the SODA DB. It is taken as a reference to set the limit for the records to retrieve according each year.
-    """
+    Pulls from the Iowa Data Hub the years we are missing, or that have changed.
 
-    DOMAIN     = 'data.iowa.gov'
-    DATASET_ID = 'm3tr-qhgy'
-    base_url   = f"https://{DOMAIN}/resource/{DATASET_ID}.csv?"
-    query_url  = "$where=date_extract_y(date)={}&$limit={}"
-    records_per_year = records_per_year.with_columns(
-    pl.format(base_url + query_url, pl.col("year"), pl.col("rows")).alias("url")
+    A year is pending when the API and our local data disagree on its number of rows. That covers
+    a first load, the new month of the current year and a year the state corrected by adding or
+    removing invoices.
+
+    Args:
+        schema (dict): the name of each column and its Polars data type.
+        records_per_year (pl.DataFrame): number of records of each year in the API.
+        local_records (pl.DataFrame): number of records of each year in our local data.
+
+    Returns:
+        pl.LazyFrame: the sales of the pending years. It has no rows when we are up to date.
+    """
+    pending = (
+        records_per_year
+        .join(local_records, on="year", how="left", suffix="_in_db")
+        .filter(pl.col("rows") != pl.col("rows_in_db").fill_null(0))
+        .sort("year")
+        .head(kwargs["YEARS_PER_RUN"]) # We limit the years per run so our machine doesn't explode
     )
 
-    # If last year in our DuckDB is the last year in SODA DB, fetch only that year
-    records_per_year = records_per_year.filter(pl.col("year") >= last_year_in_local_db)
-
-    # Fetch only five years. Trims out the latest year since it is already in our DB
-    # It doesn't trim the first year if it is the first time we will load into our local DB
-    # The first load into the local DB is symbolized with last_year_in_local_db == 0
-    if (last_year_in_local_db != records_per_year["year"].max()) & last_year_in_local_db != 0:
-        # We're limiting to five years per job so our machine dont explode
-        records_per_year = records_per_year.sort("year").head(6)
-        records_per_year = records_per_year.filter(pl.col("year") != last_year_in_local_db) # Excludes last year to avoid a redundant fetch
-    
-    # We're limiting to five years per job so our machine dont explode
-    records_per_year = records_per_year.sort("year").head(5)
-
-    # Years we will request to the API
-    requests_list = records_per_year["url"].to_list()
-
-    print("SODA data pull started.")
+    if pending.is_empty():
+        print("Your local data is up to date.")
+        return pl.LazyFrame(schema=schema)
 
     # Report to the user which years we will be working with
-    years_to_fetch = records_per_year["year"].to_list()
-    print("Years to be fetched: {}.".format(", ".join(map(str, years_to_fetch))))
-    
-    def fetch_batch(data_url):
-        """Fetch data for a given URL."""
-        try:
-            #print(f"Fetching data from: {data_url}") # Useful to debug, but too verbose
-            response = requests.get(data_url)
-            response.raise_for_status()  # Raise an error for bad responses
-            #print(f"Data fetched successfully from: {data_url}") # Useful to debug, but too verbose
-            return pl.read_csv(io.StringIO(response.text), schema = schema)
-        except Exception as e:
-            print(f"Error fetching data from {data_url}: {e}")
-            return pl.DataFrame(schema = schema)  # Return an empty DataFrame on failure
+    print("Years to be fetched: {}.".format(", ".join(map(str, pending["year"]))))
 
-    # Use ThreadPoolExecutor for concurrent API calls
-    df_list = []
-    with ThreadPoolExecutor(max_workers = 3) as executor:
-        # Submit tasks to the executor
-        futures = {executor.submit(fetch_batch, url): url for url in requests_list}
-
-        # Wrap the as_completed generator with tqdm for progress tracking
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        futures = [
+            executor.submit(
+                fetch_year,
+                url=f"https://{kwargs['DOMAIN']}/api/v1/datasets/{record['dataset_id']}/rows.csv",
+                year=record["year"],
+                rows=record["rows"],
+                schema=schema,
+            )
+            for record in pending.iter_rows(named=True)
+        ]
+        # result() raises the error of a failed download, so the run fails where we can see it
         for future in tqdm(as_completed(futures), total=len(futures), desc="Fetching data"):
-            url = futures[future]
-            try:
-                data = future.result()
-                if not data.is_empty():
-                    df_list.append(data)
-            except Exception as e:
-                print(f"Error processing URL {url}: {e}")
+            future.result()
 
-    # Combine all fetched data
-    all_pulled_data = pl.concat(df_list, how="vertical")
-
-    return all_pulled_data
+    return pl.scan_parquet([future.result() for future in futures])
 
 
 @test
-def test_output(output, *args) -> None:
+def test_output_is_lazy(output, *args) -> None:
     """
-    Validates the output of data pulling block.
+    A LazyFrame keeps the sales on disk until a block needs them.
     """
-    assert output is not None, 'The output is undefined'
-    assert isinstance(output, pl.DataFrame), "The output is not a Polars data frame"
-    assert len(output) > 0, "The data frame is empty"
+    assert isinstance(output, pl.LazyFrame), f"Expected a LazyFrame, got {type(output).__name__}"
+
 
 @test
-def test_invoice_line_no_not_null_output(output, *args) -> None:
+def test_invoice_id_not_null(output, *args) -> None:
     """
-    Test the new invoice_line_no column contains no nulls.
+    Every sale belongs to an invoice.
     """
-    assert output["invoice_line_no"].is_null().sum() == 0, "The invoice_line_no column contains null values, it shouldn't"
+    nulls = output.select(pl.col("invoice_id").null_count()).collect().item()
+    assert nulls == 0, f"{nulls:,} rows have no invoice_id"
+
 
 @test
-def test_date_not_null_output(output, *args) -> None:
+def test_ordered_on_not_null(output, *args) -> None:
     """
-    Test the new date column contains no nulls.
+    The date decides the file where we store a sale.
     """
-    assert output["date"].is_null().sum() == 0, "The date column contain null values, it shouldn't"
+    nulls = output.select(pl.col("ordered_on").null_count()).collect().item()
+    assert nulls == 0, f"{nulls:,} rows have no ordered_on"
